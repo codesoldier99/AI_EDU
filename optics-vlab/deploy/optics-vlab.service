@@ -1,0 +1,22 @@
+[Unit]
+Description=精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验
+After=network.target
+
+[Service]
+Type=simple
+User=vlab
+WorkingDirectory=/opt/optics-vlab
+ExecStart=/usr/bin/python3 server/app.py --config /opt/optics-vlab/config.json
+# 密钥不写进配置文件时用环境变量：
+# Environment=VLAB_LLM_KEY=...
+# Environment=VLAB_ILAB_SECRET=...
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/optics-vlab/var
+PrivateTmp=true
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

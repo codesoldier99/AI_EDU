@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验</title>
+  <meta name="description" content="福建理工大学 · 人工智能+虚拟仿真实验：色散共聚焦三维测量、AI 瑕疵甄别与可信弃权、第三方口径验收。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <b>精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验</b>
+        <small>福建理工大学 · 人工智能与交通工程学院 · 产业场景：福建福特科光电 楔角片产线</small>
+      </div>
+      <div class="acts" id="acts"></div>
+      <span class="score-pill" id="score">0 / 100</span>
+      <span class="who" id="who"></span>
+    </header>
+    <main class="work">
+      <nav id="steps" aria-label="实验步骤"></nav>
+      <section id="stage">
+        <div id="view3d"></div>
+        <div id="view2d"></div>
+        <div class="hud" id="hud"></div>
+        <div id="inst"><canvas id="instCanvas"></canvas></div>
+      </section>
+      <aside id="panel">
+        <div id="task"></div>
+        <div id="controls"></div>
+        <div class="next"><span class="muted" id="stepScore"></span><button class="btn primary" id="btnNext">完成本步 →</button></div>
+        <div id="tutor">
+          <div class="head"><span class="dot"></span><b>AI 带教</b><span class="tag ai" id="tutorMode">离线</span><button class="btn ghost" id="btnHint" style="margin-left:auto">我卡住了</button></div>
+          <div class="log" id="tutorLog"></div>
+          <form id="tutorForm"><input type="text" id="tutorInput" placeholder="问助教（它只追问和提示，不替你给答案）" autocomplete="off"><button class="btn">问</button></form>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <noscript>本实验需要启用 JavaScript 并支持 WebGL 2.0 的浏览器（Chrome / Edge / Firefox / 360 极速模式）。</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

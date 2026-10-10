@@ -1,0 +1,57 @@
+// 与后端的全部通信。后端不可用时实验照常进行（离线模式），事件暂存在本地、恢复后补传。
+
+const BASE = (window.VLAB_API_BASE || '') + '/api';
+const pending = [];
+let online = true;
+
+async function post(path, body, timeoutMs = 8000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || r.statusText); e.status = r.status; e.body = j; throw e; }
+    online = true;
+    return j;
+  } finally { clearTimeout(t); }
+}
+
+export async function startSession() {
+  const q = new URLSearchParams(location.search);
+  const body = { ticket: q.get('ticket') || null, name: q.get('name') || null };
+  try {
+    return await post('/session', body);
+  } catch (e) {
+    if (e.status === 503) return { queued: true, ...e.body };
+    online = false;
+    return { sid: 'local-' + Math.random().toString(36).slice(2, 10), user: { name: '访客（离线）' }, offline: true };
+  }
+}
+
+export function logEvent(sid, type, payload) {
+  pending.push({ sid, type, payload, at: new Date().toISOString() });
+  flush();
+}
+
+let flushing = false;
+async function flush() {
+  if (flushing || !pending.length || String(pending[0].sid).startsWith('local-')) return;
+  flushing = true;
+  try {
+    while (pending.length) {
+      await post('/event', pending[0]);
+      pending.shift();
+    }
+  } catch { online = false; setTimeout(flush, 15000); }
+  finally { flushing = false; }
+}
+
+export async function askTutor(payload) {
+  try { return await post('/tutor', payload, 25000); } catch { return null; }
+}
+
+export async function submitReport(payload) {
+  return post('/report', payload, 30000);
+}
+
+export const isOnline = () => online;

@@ -1,0 +1,23 @@
+{
+  "host": "127.0.0.1",
+  "port": 8910,
+  "db": "var/vlab.db",
+  "max_concurrent": 200,
+  "active_window_s": 900,
+  "admin_token": "改成随机长串",
+  "llm": {
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "model": "qwen-plus",
+    "api_key": ""
+  },
+  "ilab": {
+    "enabled": false,
+    "base_url": "https://www.ilab-x.com",
+    "token_path": "/open/api/v2/token",
+    "upload_path": "/open/api/v2/data_upload",
+    "report_path": "/open/api/v2/report_upload",
+    "appid": "",
+    "secret": "",
+    "signer": "md5_upper"
+  }
+}
