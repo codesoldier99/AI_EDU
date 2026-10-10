@@ -15,7 +15,9 @@
 零外部依赖（Python 3.11+ 标准库即可，`pyyaml` 可选），无需数据库服务、无需 Node：
 
 ```bash
-git clone https://github.com/codesoldier99/AI_EDU.git && cd AI_EDU
+git clone https://gitee.com/ritchiezheng_admin/AI_EDU.git && cd AI_EDU
+# 国外网络环境可改用 GitHub 镜像：
+# git clone https://github.com/codesoldier99/AI_EDU.git && cd AI_EDU
 make setup          # 迁移 + 导入知识图谱/项目/知识库 + 生成 60 人虚拟班级
 make dev            # 启动 → http://127.0.0.1:8900/
 ```

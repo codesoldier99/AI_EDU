@@ -1,0 +1,73 @@
+# replicas 必须是 1：sqlite 是单文件、单写者，多副本会并发写坏数据库
+# （这条不是 k8s 的限制，是架构铁律 1/6 的自然延伸——状态只能有一份真相）。
+# 真要扩容，先把 db_url 换成 Postgres（CLAUDE.md 第 4 节已经把这条路留好了），
+# 再谈多副本。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiedu
+  namespace: zjs
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # 滚动更新会短暂出现两个 Pod 同时挂同一个 RWO 卷，直接换成重建式
+  selector:
+    matchLabels:
+      app: aiedu
+  template:
+    metadata:
+      labels:
+        app: aiedu
+    spec:
+      containers:
+        - name: aiedu
+          image: harbor.cluster.local/zjs/aiedu:v1
+          ports:
+            - containerPort: 8900
+          env:
+            - name: AIEDU_HOST
+              value: "0.0.0.0"
+            - name: AIEDU_PORT
+              value: "8900"
+            - name: AIEDU_DB_URL
+              value: "sqlite:////data/aiedu.db"
+            # 老师扫码报名、给领导看的链接都从这个地址生成——
+            # 部署后必须填成节点的公网/校网可达地址，不能留空（会退化成
+            # 127.0.0.1，扫出来的码在场外打不开，见 packages/tools/qrcode.py 的告警设计）。
+            - name: AIEDU_PUBLIC_BASE_URL
+              value: "http://<改成节点IP>:30890"
+            - name: LLM_BASE_URL
+              value: "https://api.deepseek.com"
+            - name: LLM_MODEL
+              value: "deepseek-chat"
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aiedu-llm
+                  key: api-key
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8900
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8900
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: aiedu-data

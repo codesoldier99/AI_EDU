@@ -27,6 +27,10 @@ DECKS = {
     "pm":   ("deck_pm_content", "项目制教学的管理方法_汇报", "项目制教学的管理方法 · 教师研讨"),
     "fac":  ("deck_faculty_content", "AI冲击下的行动准备_全院教师汇报",
              "AI 冲击下，我们做了什么准备 · 全院教师会"),
+    "banfa": ("deck_banfa_content", "实验班管理办法说明会",
+              "人工智能卓越工程师实验班管理办法（试行）· 说明会"),
+    "onboard": ("deck_onboarding_content", "开发说明会",
+                "院长实验班 AI 教学系统 · 开发说明会"),
 }
 
 

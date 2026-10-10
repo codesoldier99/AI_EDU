@@ -1,0 +1,13 @@
+# sqlite 是唯一事实来源，必须落在持久卷上，不能落在容器可写层——
+# Pod 重建（升级镜像、节点漂移）容器可写层就没了，数据库跟着消失。
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aiedu-data
+  namespace: zjs
+spec:
+  accessModes:
+    - ReadWriteOnce   # sqlite 单机文件锁，本来就只能挂一个节点、一份写者
+  resources:
+    requests:
+      storage: 5Gi

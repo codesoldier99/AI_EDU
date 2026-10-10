@@ -272,7 +272,7 @@ def build_specs() -> list[dict]:
                 "**掌握度不是模型说的，是事件算出来的。** 事件流只追加，数据库层面禁止修改与删除；"
                 "任何人都可以拿走事件流自己重算一遍。",
             ],
-            "note": "开源地址：github.com/codesoldier99/AI_EDU　　"
+            "note": "开源地址：gitee.com/ritchiezheng_admin/AI_EDU　　"
                     "克隆后两条命令即可跑起来，无需数据库服务、无需网络、无需 API Key。",
         },
 
