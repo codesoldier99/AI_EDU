@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>项目驱动的人工智能卓越工程师人才培养探索</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字体非阻塞加载：会场若无外网，立即用系统中文字体回退渲染，绝不白屏 -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* ── 色散光谱：全片唯一装饰母题，沿用院长工作室系列汇报的视觉语言 ── */
+:root{
+  --ink:#0F1F29; --ink-2:#16303E; --ink-3:#22505F;
+  --paper:#F1F3F2; --paper-2:#E6EBEA; --surf:#FFFFFF;
+  --text:#14232C; --text-2:#3E5563; --muted:#788B95;
+  --line:#D3DBDA; --line-2:#C0CBCA;
+  --accent:#0E6E7B; --accent-2:#0B8C9B;
+  --accent-soft:rgba(14,110,123,.09);
+  --warm:#B07514; --warm-soft:rgba(176,117,20,.10);
+  --crit:#B24A33;
+  --s1:#5B4BA8; --s2:#2A6FB0; --s3:#0E8C8C; --s4:#5F9E3A; --s5:#D3A017; --s6:#C24E36;
+  --serif:'Noto Serif SC',Songti SC,SimSun,serif;
+  --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --mono:'IBM Plex Mono','SF Mono',Menlo,monospace;
+  --shadow:0 2px 14px rgba(15,31,41,.07);
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#08131A; --ink-2:#0E2430; --ink-3:#1B4150;
+  --paper:#0D1A22; --paper-2:#122530; --surf:#132833;
+  --text:#DCE5E4; --text-2:#9DB0B8; --muted:#6B8189;
+  --line:#1F3B49; --line-2:#2A4C5C;
+  --accent:#3AAFBC; --accent-2:#5DCBD6;
+  --accent-soft:rgba(58,175,188,.12);
+  --warm:#D9A63F; --warm-soft:rgba(217,166,63,.13);
+  --crit:#D9705A;
+  --s1:#7E6ED0; --s2:#4B92D4; --s3:#22AFAF; --s4:#7EC252; --s5:#E5BB41; --s6:#DE6D53;
+  --shadow:0 2px 16px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --ink:#08131A; --ink-2:#0E2430; --ink-3:#1B4150;
+  --paper:#0D1A22; --paper-2:#122530; --surf:#132833;
+  --text:#DCE5E4; --text-2:#9DB0B8; --muted:#6B8189;
+  --line:#1F3B49; --line-2:#2A4C5C;
+  --accent:#3AAFBC; --accent-2:#5DCBD6;
+  --accent-soft:rgba(58,175,188,.12);
+  --warm:#D9A63F; --warm-soft:rgba(217,166,63,.13);
+  --crit:#D9705A;
+  --s1:#7E6ED0; --s2:#4B92D4; --s3:#22AFAF; --s4:#7EC252; --s5:#E5BB41; --s6:#DE6D53;
+  --shadow:0 2px 16px rgba(0,0,0,.35);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased}
+
+#rail{position:fixed;top:0;left:0;right:0;height:3px;background:var(--line);z-index:60}
+#rail-fill{height:100%;width:0;transition:width .45s cubic-bezier(.4,0,.2,1);
+  background:linear-gradient(90deg,var(--s1),var(--s2),var(--s3),var(--s4),var(--s5),var(--s6))}
+
+#deck{position:relative;width:100%;height:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:2.6rem 3.4rem 3.1rem;background:var(--paper);
+  opacity:0;visibility:hidden;transition:opacity .35s ease;overflow:hidden}
+.slide.on{opacity:1;visibility:visible}
+.slide::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--s1),var(--s2),var(--s3),var(--s4),var(--s5),var(--s6))}
+.slide.dark{background:var(--ink);color:#E6EFEE}
+.slide.dark .eyebrow{color:var(--s5)}
+
+.eyebrow{font-family:var(--mono);font-size:.66rem;font-weight:500;letter-spacing:.18em;
+  color:var(--accent);text-transform:uppercase;margin-bottom:.5rem;display:block}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,4.2vw,3.4rem);
+  line-height:1.18;letter-spacing:.01em;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(1.25rem,2.35vw,1.95rem);
+  line-height:1.3;text-wrap:balance;margin-bottom:.15rem}
+.rule{height:2px;width:2.6rem;margin:.7rem 0 1.15rem;
+  background:linear-gradient(90deg,var(--s2),var(--s3),var(--s5))}
+h3{font-family:var(--sans);font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:.35rem;line-height:1.45}
+p{font-size:.86rem;line-height:1.85;color:var(--text-2)}
+strong{font-weight:700;color:var(--text)}
+.slide.dark strong{color:#fff}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1rem}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.g-53{display:grid;grid-template-columns:1.15fr .85fr;gap:1.4rem}
+.g-37{display:grid;grid-template-columns:.72fr 1.28fr;gap:1.4rem}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:3px;
+  padding:.85rem 1rem;box-shadow:var(--shadow)}
+.slide.dark .card{background:var(--ink-2);border-color:var(--ink-3)}
+.card.tint{background:var(--accent-soft);border-color:transparent;box-shadow:none}
+.card.warm{background:var(--warm-soft);border-color:transparent;box-shadow:none}
+.card p{font-size:.78rem;line-height:1.75}
+.card .num{font-family:var(--mono);font-weight:600;font-size:.7rem;color:var(--accent);letter-spacing:.06em}
+
+.stats{display:grid;gap:.75rem}
+.stat{border-top:2px solid var(--line-2);padding-top:.5rem}
+.stat .v{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;
+  font-size:clamp(1.5rem,2.9vw,2.3rem);line-height:1;color:var(--text);letter-spacing:-.02em}
+.stat .v small{font-size:.5em;font-weight:500;color:var(--muted);margin-left:.15em;letter-spacing:0}
+.stat .k{font-size:.7rem;color:var(--muted);margin-top:.3rem;line-height:1.5}
+.stat.hi{border-top-color:var(--accent)}
+.stat.hi .v{color:var(--accent)}
+.slide.dark .stat{border-top-color:var(--ink-3)}
+.slide.dark .stat .v{color:#E6EFEE}
+.slide.dark .stat.hi .v{color:var(--s5)}
+.slide.dark .stat.hi{border-top-color:var(--s5)}
+.slide.dark .stat .k{color:#8FA5AD}
+
+ul.tick{list-style:none;display:flex;flex-direction:column;gap:.34rem}
+ul.tick li{position:relative;padding-left:1.05rem;font-size:.8rem;line-height:1.7;color:var(--text-2)}
+ul.tick li::before{content:'';position:absolute;left:0;top:.62em;width:5px;height:5px;
+  border-radius:50%;background:var(--accent)}
+.slide.dark ul.tick li{color:#B9CBD1}
+
+.steps{display:flex;flex-direction:column;gap:.55rem}
+.step{display:flex;gap:.8rem;align-items:flex-start}
+.step .n{font-family:var(--mono);font-weight:600;font-size:.72rem;color:#fff;
+  background:var(--accent);min-width:1.35rem;height:1.35rem;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.08rem}
+.step .t{font-size:.8rem;line-height:1.7;color:var(--text-2)}
+.slide.dark .step .t{color:#B9CBD1}
+
+table{width:100%;border-collapse:collapse;font-size:.76rem}
+th{font-family:var(--sans);font-weight:500;font-size:.68rem;letter-spacing:.05em;
+  color:var(--muted);text-align:left;padding:.4rem .6rem;border-bottom:1.5px solid var(--line-2)}
+td{padding:.44rem .6rem;border-bottom:1px solid var(--line);color:var(--text-2);line-height:1.6;vertical-align:top}
+td.em{color:var(--text);font-weight:500}
+.tbl-wrap{overflow-x:auto}
+
+.bars{display:flex;flex-direction:column;gap:.34rem}
+.bar-row{display:grid;grid-template-columns:11rem 1fr 3rem;align-items:center;gap:.6rem}
+.bar-row .lbl{font-size:.72rem;color:var(--text-2);text-align:right;line-height:1.35}
+.bar-track{height:.72rem;background:var(--paper-2);border-radius:1px;overflow:hidden}
+.slide.dark .bar-track{background:var(--ink-2)}
+.bar-fill{height:100%;border-radius:1px}
+.bar-row .val{font-family:var(--mono);font-size:.72rem;font-weight:500;
+  font-variant-numeric:tabular-nums;color:var(--text);text-align:right}
+.slide.dark .bar-row .val{color:#E6EFEE}
+
+.quote{border-left:3px solid var(--warm);background:var(--warm-soft);
+  padding:.7rem 1rem;font-size:.84rem;line-height:1.8;color:var(--text);border-radius:0 2px 2px 0}
+.slide.dark .quote{color:#E6EFEE}
+
+.tag{display:inline-block;font-family:var(--mono);font-size:.62rem;font-weight:500;
+  letter-spacing:.06em;padding:.14rem .42rem;border-radius:2px;
+  background:var(--accent-soft);color:var(--accent)}
+
+.foot{position:absolute;left:3.4rem;right:3.4rem;bottom:1.05rem;
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--muted);
+  border-top:1px solid var(--line);padding-top:.5rem}
+.slide.dark .foot{border-top-color:var(--ink-3);color:#6E858E}
+
+.cover{justify-content:center}
+.cover .sup{font-family:var(--mono);font-size:.75rem;letter-spacing:.22em;color:var(--s5);margin-bottom:1.4rem}
+.cover h1{color:#F2F7F6;font-size:clamp(2.4rem,5.6vw,4.6rem);margin-bottom:.5rem}
+.cover .sub{font-family:var(--serif);font-weight:500;font-size:clamp(1rem,1.9vw,1.5rem);
+  color:#9DBAC0;letter-spacing:.04em}
+.spectrum-bar{height:6px;width:min(420px,55%);margin:2.1rem 0 1.9rem;
+  background:linear-gradient(90deg,var(--s1),var(--s2),var(--s3),var(--s4),var(--s5),var(--s6))}
+.cover .meta{font-family:var(--mono);font-size:.7rem;line-height:2;color:#7E9AA2;letter-spacing:.06em}
+
+.sect{justify-content:center}
+.sect .idx{font-family:var(--mono);font-size:.8rem;letter-spacing:.2em;color:var(--s5);margin-bottom:1rem}
+.sect h1{color:#F2F7F6;max-width:22ch}
+.sect .note{font-size:.9rem;color:#9DBAC0;margin-top:1.1rem;max-width:56ch;line-height:1.9}
+
+/* ── 求职智能体「100 VS 100万」主视觉 ── */
+.hero-vs{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(1.4rem,4vw,3.2rem)}
+.hero-vs .side{text-align:center}
+.hero-vs .side .num{font-family:var(--mono);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.hero-vs .side.old .num{font-size:clamp(3.2rem,7vw,5.6rem);color:#7E93A0}
+.hero-vs .side.new .num{font-size:clamp(4.4rem,11vw,9rem);color:var(--s5);
+  text-shadow:0 0 46px rgba(211,160,23,.4)}
+.hero-vs .side .lbl{font-size:.86rem;color:#B9CBD1;margin-top:.7rem;line-height:1.7;max-width:19ch}
+.hero-vs .vs{font-family:var(--serif);font-weight:900;font-size:1.5rem;color:#5B6E76}
+.hero-caveat{margin-top:1.6rem;text-align:center;font-size:.74rem;color:#8FA5AD;
+  max-width:62ch;margin-inline:auto;line-height:1.85}
+.hero-caveat b{color:#D9A63F}
+
+/* ── 实时 3D 演示容器（复用知识宇宙/求职智能体前端组件的样式约定） ── */
+.viz-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+.kg-wrap{position:relative;border-radius:var(--radius);overflow:hidden;
+  border:1px solid #2b3a55;background:#070b14;flex:1;min-height:0;height:min(64vh,600px)}
+.kg-canvas{position:relative;width:100%;height:100%}
+.kg-canvas canvas{display:block;width:100%;height:100%}
+.kg-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.kg-label{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;
+  color:#cfe0f7;text-shadow:0 1px 3px #000,0 0 10px #000;padding:1px 4px;
+  transform:translate(-50%,-50%);opacity:.92}
+.kg-label.sel{color:#fff;font-weight:600;font-size:13px;
+  background:rgba(31,111,235,.85);border-radius:4px}
+.kg-label.path{color:#9ecbff;font-weight:600}
+.career3d-label{position:absolute;left:0;top:0}
+.kg-ui{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;
+  z-index:3;max-width:calc(100% - 24px)}
+.kg-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kg-bar button,.kg-bar input,.kg-bar select{
+  background:rgba(13,20,34,.82);color:#cfe0f7;border:1px solid #2b3a55;
+  border-radius:6px;padding:4px 10px;font-size:12px;backdrop-filter:blur(6px)}
+.kg-bar button:hover{border-color:#4da3ff;color:#fff}
+.kg-bar button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.kg-bar input{min-width:150px}
+.kg-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:11px;
+  color:#9fb3d1;background:rgba(13,20,34,.7);border:1px solid #2b3a55;
+  border-radius:6px;padding:5px 10px;backdrop-filter:blur(6px)}
+.kg-legend i{display:inline-block;width:26px;height:8px;border-radius:99px;
+  margin-right:5px;vertical-align:middle}
+.kg-legend i.ring{width:11px;height:11px;border-radius:50%;background:transparent;border:2px solid #e3a008}
+.kg-legend i.ring.ok{border-color:#2ecc71}
+.kg-legend .muted{color:#7f93b0}
+.kg-panel{position:absolute;right:12px;top:12px;width:280px;max-height:calc(100% - 24px);
+  overflow:auto;background:rgba(13,20,34,.93);border:1px solid #2b3a55;border-radius:10px;
+  color:#cfe0f7;padding:14px;backdrop-filter:blur(10px);z-index:4;
+  transform:translateX(120%);transition:transform .22s ease;font-size:13px}
+.kg-panel.open{transform:none}
+.kg-p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kg-p-title{font-size:15px;font-weight:600;color:#fff;line-height:1.35}
+.kg-p-sub{font-size:11px;color:#8fa6c8;margin-top:2px}
+.kg-panel .kg-close{background:none;border:none;color:#8fa6c8;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.kg-tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.kg-tags .tag{font-size:11px;border:1px solid #2b3a55;color:#9fb3d1;border-radius:99px;padding:1px 8px;background:none}
+.kg-tags .tag.accent{color:#9ecbff;border-color:#2f5c92;background:rgba(31,111,235,.16)}
+.kg-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kg-metrics div{background:rgba(255,255,255,.04);border-radius:8px;padding:8px;text-align:center}
+.kg-metrics b{display:block;font-size:16px;color:#fff}
+.kg-metrics span{font-size:10px;color:#8fa6c8}
+.kg-note{font-size:12px;color:#9fb3d1;border-left:2px solid #2b3a55;padding:6px 10px;
+  margin:8px 0;background:rgba(255,255,255,.03);border-radius:0 6px 6px 0;line-height:1.6}
+.kg-note.warn{border-color:#e3a008;color:#e8c37a}
+.kg-note.hi{border-color:#4da3ff;color:#9ecbff}
+.kg-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kg-actions button{background:rgba(255,255,255,.06);color:#cfe0f7;border:1px solid #2b3a55;
+  border-radius:6px;padding:5px 10px;font-size:12px}
+.kg-actions button:hover{border-color:#4da3ff}
+.kg-actions button.primary{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.kg-hint{color:var(--muted);font-size:12px;margin-top:8px}
+.viz-cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem;
+  font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.02em}
+.viz-cap b{color:var(--accent);font-weight:600}
+.viz-fallback{padding:1rem;color:#e8c37a;font-size:.8rem;line-height:1.8}
+
+#script{position:fixed;right:0;top:0;bottom:0;width:min(440px,38vw);z-index:70;
+  background:var(--surf);border-left:1px solid var(--line-2);
+  transform:translateX(101%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;box-shadow:-6px 0 28px rgba(15,31,41,.13)}
+#script.open{transform:none}
+#script[hidden]{display:none}
+#script header{padding:1rem 1.3rem .7rem;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+#script header .h{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;color:var(--accent)}
+#script header .t{font-family:var(--mono);font-size:.62rem;color:var(--muted);text-align:right}
+#script .txt{padding:1.1rem 1.3rem 2rem;overflow-y:auto;font-size:.85rem;line-height:1.95;color:var(--text)}
+#script .txt p+p{margin-top:.8rem}
+#script .txt b{color:var(--accent);font-weight:600}
+
+#ctl{position:fixed;right:1rem;bottom:.9rem;z-index:80;display:flex;gap:.35rem}
+#ctl button{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;
+  padding:.32rem .6rem;border:1px solid var(--line-2);background:var(--surf);
+  color:var(--text-2);border-radius:2px;cursor:pointer;transition:.15s}
+#ctl button:hover{border-color:var(--accent);color:var(--accent)}
+#ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:820px){
+  .slide{padding:1.6rem 1.5rem 2.6rem}
+  .foot{left:1.5rem;right:1.5rem}
+  .g2,.g-53,.g-37{grid-template-columns:1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  .hero-vs{flex-direction:column}
+  #script{width:100vw}
+}
+</style>
+</head>
+<body>
+
+<div id="rail"><div id="rail-fill"></div></div>
+
+<div id="deck">
+
+<!-- ══ 1 封面 ══ -->
+<section class="slide dark cover" data-sect="封面" data-script="
+<p>各位领导，上午好。</p>
+<p>我代表人工智能与交通工程学院院长工作室，向本次全校教学工作高级别领导会议汇报我们这一年在项目驱动的人工智能卓越工程师人才培养方面的探索。</p>
+<p>今天的汇报会现场演示两个正在运行的真实系统模块——知识宇宙三维图谱，以及我们刚刚完成、准备在毕业生求职季投入使用的求职智能体。所有演示数据都是系统里真实产生或真实模拟的记录，不是提前渲染好的动画。</p>
+">
+  <div class="sup">福建理工大学 · 人工智能与交通工程学院</div>
+  <h1>项目驱动的人工智能卓越工程师人才培养探索</h1>
+  <div class="sub">院长工作室 · 全校教学工作高级别领导会议汇报</div>
+  <div class="spectrum-bar"></div>
+  <div class="meta">
+    汇报人：人工智能与交通工程学院院长工作室<br>
+    2026 年 9 月
+  </div>
+</section>
+
+<!-- ══ 2 提纲 ══ -->
+<section class="slide" data-sect="提纲" data-script="
+<p>汇报共五个部分，约二十分钟，中间会现场打开系统做两次三维演示，不是预先录好的视频。</p>
+<p>第一部分讲清楚为什么要做项目驱动；第二部分讲实验班怎么运行；第三部分是重点，介绍学院自主研发的 AI 教学支撑系统，并现场演示知识宇宙；第四部分是这次汇报的创新亮点——刚刚建成的求职智能体，现场演示它的四层证据图谱；第五部分讲成效验证设计与下一步计划。</p>
+">
+  <span class="eyebrow">汇报提纲</span>
+  <h2>汇报提纲</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="steps" style="gap:.8rem">
+      <div class="step"><div class="n">一</div><div class="t"><strong style="font-size:.92rem;font-family:var(--serif)">为什么要项目驱动</strong>　AI 冲击下的教学困境与我们的判断</div></div>
+      <div class="step"><div class="n">二</div><div class="t"><strong style="font-size:.92rem;font-family:var(--serif)">实验班运行情况</strong>　选拔机制、编组方式、培养模式的三个转变</div></div>
+      <div class="step"><div class="n">三</div><div class="t"><strong style="font-size:.92rem;font-family:var(--serif)">自主研发的 AI 教学支撑系统</strong>　知识图谱资产化，<b style="color:var(--accent)">现场演示知识宇宙 3D</b></div></div>
+      <div class="step"><div class="n">四</div><div class="t"><strong style="font-size:.92rem;font-family:var(--serif)">创新亮点：求职智能体</strong>　把两年积累折成 HR 看得懂的结构，<b style="color:var(--accent)">现场演示四层图谱</b></div></div>
+      <div class="step"><div class="n">五</div><div class="t"><strong style="font-size:.92rem;font-family:var(--serif)">成效验证与下一步</strong>　断点回归设计、纵向追踪、请示事项</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>02</span></div>
+</section>
+
+<!-- ══ 3 背景与问题 ══ -->
+<section class="slide" data-sect="一 · 背景与问题" data-script="
+<p>第一部分，为什么要做项目驱动。</p>
+<p>今天几乎每个学生都能用上大模型。我们在前期调研中拿到一个必须正视的数据：<b>不加限制的 AI 辅助，会让学生独立考试成绩下降约 17%</b>——学生把认知外包给了模型，做对题目不等于自己学会。但同一批研究也发现，<b>引导式提示（不直接给答案、只逐级追问）显著优于传统教学方式</b>。</p>
+<p>这给我们一个明确的方向：不是禁止 AI，也不是放任 AI，而是把"怎么用 AI 才能真正学会"变成教学设计本身的一部分。这正是我们这一年建设的出发点。</p>
+">
+  <span class="eyebrow">第一部分 · 背景与问题</span>
+  <h2>AI 冲击下，我们看到的两个数据</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g2" style="flex:1">
+      <div class="card warm">
+        <div class="num">警示</div>
+        <h3>不加限制的 AI 辅助</h3>
+        <div class="stat hi" style="border:none;padding:.2rem 0 0">
+          <div class="v" style="color:var(--crit)">-17<small>%</small></div>
+          <div class="k">学生独立考试成绩相对下降幅度——认知被外包，"做对"不再等于"学会"</div>
+        </div>
+      </div>
+      <div class="card tint">
+        <div class="num">方向</div>
+        <h3>引导式提示（分层追问）</h3>
+        <div class="stat hi" style="border:none;padding:.2rem 0 0">
+          <div class="v">显著优于<small>传统教学</small></div>
+          <div class="k">不直接给答案，逐级追问、留痕降级——AI 用得好，效果比传统教学更好</div>
+        </div>
+      </div>
+    </div>
+    <div class="quote">我们的判断：不是禁止 AI，也不是放任 AI，而是把"怎么用 AI 才能真正学会"做成教学系统的底层设计——这决定了我们后面所有的技术取舍。</div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>03</span></div>
+</section>
+
+<!-- ══ 4 拉取式学习 ══ -->
+<section class="slide" data-sect="一 · 培养理念" data-script="
+<p>由此我们确立了一条核心范式：<b>知识由项目需求拉取，不由课程顺序推送。</b></p>
+<p>传统做法是按知识点依赖顺序排课，学生"先学半年螺丝刀再拆引擎"。我们反过来：学生先接到一个真实产业项目任务，系统识别这个任务需要哪些知识点，计算出学生当前的缺口，只推送此刻最挡路的一到两个知识点，学完立刻用回项目里。</p>
+<p>知识图谱的角色也随之改变：依赖边不再是排课表，而是回答"要做这件事，我还缺什么"的检索索引。</p>
+">
+  <span class="eyebrow">第一部分 · 培养理念</span>
+  <h2>知识由项目需求拉取，不由课程顺序推送</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="t">学生接到一个<strong>真实产业项目</strong>任务</div></div>
+      <div class="step"><div class="n">2</div><div class="t">系统识别该任务所需的<strong>知识点</strong></div></div>
+      <div class="step"><div class="n">3</div><div class="t">计算<strong>缺口</strong> = 任务所需 − 学生已掌握</div></div>
+      <div class="step"><div class="n">4</div><div class="t">只推送此刻<strong>最挡路的 1–2 个</strong>知识点，不铺整本教材</div></div>
+      <div class="step"><div class="n">5</div><div class="t">学完<strong>立刻用回项目</strong>，验证是否真正解决了问题</div></div>
+    </div>
+    <div class="g2" style="flex:1;min-height:0">
+      <div class="card"><div class="num">旧角色</div><h3>依赖边 = 排课表</h3><p>知识图谱的拓扑序用来给全体学生排定统一教学进度——"千人一面"，与个体项目进度无关。</p></div>
+      <div class="card tint"><div class="num">新角色</div><h3>依赖边 = 按需检索索引</h3><p>拓扑序只用于计算"缺口内部"的先后关系，回答"要做这个，还缺什么"——学习起点是当前卡住的任务，不是课程第一章。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>04</span></div>
+</section>
+
+<!-- ══ 5 实验班运行情况 ══ -->
+<section class="slide" data-sect="二 · 实验班运行情况" data-script="
+<p>第二部分，实验班怎么运行。</p>
+<p>2026 级人工智能专升本共 128 人全部录取入学，学院组织统一选拔考试，严格按分数线取前 53 人组建实验班，不做调剂，全过程公示。落选的 75 人在普通班正常培养，构成天然对照组——分数线两侧几乎随机，这为我们后面的断点回归研究设计打下基础。</p>
+<p>学生按 5 到 10 人编成项目组，对接导师团队的真实在研项目，毕业设计原则上由项目导师指导。</p>
+">
+  <span class="eyebrow">第二部分 · 实验班运行情况</span>
+  <h2>选拔与编组：留出一份诚实的对照组</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g4">
+      <div class="stat hi"><div class="v">128<small>人</small></div><div class="k">2026 级人工智能专升本，全部录取入学</div></div>
+      <div class="stat hi"><div class="v">53<small>人</small></div><div class="k">按选拔考分数线组建实验班，不做调剂</div></div>
+      <div class="stat"><div class="v">75<small>人</small></div><div class="k">落选人员在普通班正常培养，构成天然对照组</div></div>
+      <div class="stat"><div class="v">28<small>门 / 77.5<small>学分</small></small></div><div class="k">培养方案总容量（人工智能·院长实验班）</div></div>
+    </div>
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card"><div class="num">选拔</div><h3>笔试 + 面试，公开公示</h3><p>笔试与面试按 6:4 计分，面试低于 60 分不予录取；评委不少于 3 人，全程录音录像，结果公示。</p></div>
+      <div class="card"><div class="num">编组</div><h3>项目组建制</h3><p>按 5–10 人编组，每组对接一个在研产业项目，设组长并分设算法、工程、数据、测试、文档角色。</p></div>
+      <div class="card"><div class="num">研究设计</div><h3>断点回归（RDD）</h3><p>分数线两侧近乎随机，可排除选择偏倚——53 人实验班与 75 人对照组的差异可以被严谨地追踪归因。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>05</span></div>
+</section>
+
+<!-- ══ 6 培养模式：三个转变 ══ -->
+<section class="slide" data-sect="二 · 培养模式" data-script="
+<p>实验班的培养模式可以概括为三个转变。</p>
+<p>第一，从课堂讲授转为项目驱动：以产业真实项目替代课堂习题，理论课可申请免听，但免听不免考，必须参加全校统考。</p>
+<p>第二，从教师主讲转为教师引导加 AI 辅助自学：这里有一条明确的底线——凡本人提交的成果，无论是否借助 AI 生成，本人必须能够阐述其核心架构与关键设计意图，并能独立排查和修改错误，做不到，成果不予认定。</p>
+<p>第三，从期末考核转为过程考核：专业课三成笔试、七成实践，每月一次开卷月考，期末试题全部来自月考题库。</p>
+">
+  <span class="eyebrow">第二部分 · 培养模式</span>
+  <h2>三个转变</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card">
+        <div class="num">转变一 · 学习载体</div>
+        <h3>课堂讲授 → 项目驱动</h3>
+        <p>以<strong>产业真实项目替代课堂习题</strong>。理论课可申请免听，但<strong>免听不免考</strong>，必须参加全校统考。</p>
+      </div>
+      <div class="card">
+        <div class="num">转变二 · 教学方式</div>
+        <h3>教师主讲 → 引导 + AI 辅助自学</h3>
+        <p>系统采用<strong>分层追问、不直接给答案</strong>的方式，降级提示全程留痕。凡本人成果，必须能阐述核心设计并独立排错，否则不予认定。</p>
+      </div>
+      <div class="card">
+        <div class="num">转变三 · 考核方式</div>
+        <h3>期末考核 → 过程考核</h3>
+        <p>专业课<strong>三成笔试、七成实践</strong>；每月开卷月考，期末题目全部来自月考题库，杜绝考前突击。</p>
+      </div>
+    </div>
+    <div class="quote">培养目标：<strong>学生毕业时应当已经是一名在真实产业项目中交付过成果的工程师，而不是只完成了课程学分的毕业生。</strong></div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>06</span></div>
+</section>
+
+<!-- ══ 7 系统总览 ══ -->
+<section class="slide" data-sect="三 · 系统总览" data-script="
+<p>第三部分是重点：支撑这套培养模式运行的，是学院自主研发的 AI 教学系统，全部代码开源自建，零对外部大模型厂商的架构依赖。</p>
+<p>系统的核心主张是：把学生的真实学习状态沉淀为结构化数据，把教师的判错经验积累为可复用资产，让大模型只负责表达。三条设计铁律：大模型的输出不作为事实来源，凡涉及数值计算、正确性判定，必须走确定性算法；一次做对不算掌握，只有跨时间再次做对才算已验证掌握；判不了就是判不了，绝不允许系统猜一个结果写进学生档案。</p>
+">
+  <span class="eyebrow">第三部分 · 系统总览</span>
+  <h2>把学习状态沉淀为数据资产，大模型只负责表达</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card"><div class="num">L1</div><h3>知识图谱</h3><p>知识点、前置依赖、能力模块、任务–知识点映射——可积累、不依赖具体大模型厂商。</p></div>
+      <div class="card"><div class="num">L2</div><h3>学生状态</h3><p>贝叶斯知识追踪（BKT）+ 掌握质量三问（验证了吗/还在吗/是自己挣来的吗），全部由事件流折叠得出。</p></div>
+      <div class="card"><div class="num">L3</div><h3>智能体</h3><p>诊断、追问、组卷、求职简历生成——只读 L1/L2、只写行为事件，不得绕过追踪算法直接改状态。</p></div>
+    </div>
+    <div class="g2" style="flex:1;min-height:0">
+      <div class="card tint"><div class="num">铁律 3</div><h3>大模型不作为事实来源</h3><p>数值计算、正确性判定一律走确定性工具，模型只做解释与表达。</p></div>
+      <div class="card tint"><div class="num">铁律 7</div><h3>判不了 ≠ 判错</h3><p>确定性判分拿不准，必须返回"未判定"进人工队列，绝不允许猜一个结果写进事件流。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>07</span></div>
+</section>
+
+<!-- ══ 8 知识图谱建设成效 ══ -->
+<section class="slide" data-sect="三 · 建设成效" data-script="
+<p>目前系统里已经建成一张真实的知识图谱：463 个知识点，547 条依赖边，覆盖 29 门课程，与两个真实产业项目共 76 个任务、284 条任务–知识点映射打通。</p>
+<p>这不是闭门造出来的图谱，而是"拉取式建设"的产物：一个真实产业项目——色散共聚焦光学检测系统——接入后，触及了培养方案里 12 门课，拉取出 232 个知识点，其中 97 个是项目专有知识，经集中实践环节单独折算学分，不硬凑进理论课。图谱建设的优先级，由"下一门课该先建什么"的悬空需求队列自动排序给出，不是拍脑袋决定。</p>
+">
+  <span class="eyebrow">第三部分 · 建设成效</span>
+  <h2>知识图谱：由真实项目拉取着长出来</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g4">
+      <div class="stat hi"><div class="v">463</div><div class="k">已建知识点，覆盖 29 门课程</div></div>
+      <div class="stat hi"><div class="v">547</div><div class="k">前置依赖边，全图为有向无环图</div></div>
+      <div class="stat"><div class="v">76</div><div class="k">真实项目任务，284 条任务–知识点映射</div></div>
+      <div class="stat"><div class="v">329</div><div class="k">自动化测试用例，架构铁律逐条可复算验证</div></div>
+    </div>
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card"><div class="num">案例</div><h3>DAC-3D 光学检测项目</h3><p>接入后核心代码<strong>零行改动</strong>，触及 12 门课、拉取 232 个知识点，其中 97 个项目专有知识经集中实践环节单独折算学分。</p></div>
+      <div class="card"><div class="num">机制</div><h3>悬空需求队列</h3><p>任务引用了尚未建的知识点即登记为一条需求，按需求次数排序回答"下一门课该先建什么"——图谱建设不是拍脑袋。</p></div>
+      <div class="card"><div class="num">纪律</div><h3>宁缺毋滥</h3><p>知识点归属唯一，不允许同一知识点划给两门课重复计学分；覆盖度不足时明确返回"判不了"，不假装精确。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>08</span></div>
+</section>
+
+<!-- ══ 9 现场演示：知识宇宙 ══ -->
+<section class="slide dark" data-sect="三 · 现场演示" data-script="
+<p>现在现场打开知识宇宙——这是真实数据，不是渲染动画。</p>
+<p>这是全部 463 个知识点、跨 29 门课程的三维知识图谱，球体正在自动旋转，颜色代表掌握度色阶。Y 轴是依赖深度，前置在下、后继在上——但这只是可视化分层，我们明确废弃了"按拓扑序给全员统一排课"的做法。可以看到不同课程的知识点星系之间有跨课程的依赖连线，比如"链式法则"在高等数学，"反向传播"在深度学习，两门课之间是真实存在依赖关系的。</p>
+">
+  <span class="eyebrow">第三部分 · 现场演示 · 知识宇宙</span>
+  <h2 style="color:#F2F7F6">知识宇宙：全图 463 个知识点，实时旋转</h2>
+  <div class="rule"></div>
+  <div class="viz-wrap">
+    <div class="kg-wrap" id="viz-universe">
+      <div class="viz-fallback">正在加载真实知识图谱数据…如长时间未显示，请确认本页是通过本地 HTTP 服务器打开的（见文件夹内 START_HERE 说明），而不是双击文件直接打开。</div>
+    </div>
+    <div class="viz-cap">
+      <span><b>463</b> 个知识点 · <b>547</b> 条依赖边 · <b>29</b> 门课程</span>
+      <span>Y 轴 = 依赖深度（仅用于可视化，不用于排课）· 左键拖拽可手动接管旋转</span>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>09</span></div>
+</section>
+
+<!-- ══ 10 掌握的质量 ══ -->
+<section class="slide" data-sect="三 · 掌握的质量" data-script="
+<p>系统不止回答"会不会"，还追问三个问题：验证了吗、还在吗、是自己挣来的吗。</p>
+<p>拿机器学习实验班A班的真实数据举例：系统里累计有 104 次"看起来达标"的知识点–学生记录，但只有 39 次是真正跨时间再次做对、被判定为已验证掌握——验证率 38%。这不是系统的缺陷，恰恰是我们故意设计的诚实——当堂练到做对，证明的是短时记忆，不是掌握；只有验证率被算出来、被展示出来，"陪学生真正学会"才不是一句口号。</p>
+">
+  <span class="eyebrow">第三部分 · 掌握的质量</span>
+  <h2>不止问"会不会"，还追问三个问题</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>问题</th><th>不问的后果</th><th>本系统的答法</th></tr>
+        <tr><td class="em">验证了吗</td><td>当堂练到做对就记为掌握，下周全忘</td><td>两次做对间隔 ≥ 设定天数才算<strong>已验证掌握</strong></td></tr>
+        <tr><td class="em">还在吗</td><td>学期初的达标一直挂在那里，无人回访</td><td>按遗忘半衰期衰减，掉到阈值以下自动进<strong>复检队列</strong></td></tr>
+        <tr><td class="em">是自己挣来的吗</td><td>把认知外包出去的正确率当成学习成效</td><td>区分"提示前做对"与"提示后做对"，<strong>提示依赖度只诊断、不考核</strong></td></tr>
+      </table>
+    </div>
+    <div class="quote">机器学习课程 · 实验班A 真实数据（非模拟）：累计 <strong>104</strong> 次"看起来达标"，其中<strong>已验证掌握 39 次，验证率 38%</strong>。我们把这个数字如实摆出来，因为承认"还没验证"，比虚报"已经掌握"更负责任。</div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>10</span></div>
+</section>
+
+<!-- ══ 11 求职智能体 · 100 VS 100万（第一页面） ══ -->
+<section class="slide dark" data-sect="四 · 创新亮点" data-script="
+<p>第四部分，这次汇报的创新亮点：求职智能体。</p>
+<p>今天学生找工作，用人单位看到的推荐表，本质上是不到一百个数据点——几门课的成绩、一张证书清单。但学生在我们系统里两年沉淀下来的，是每一次提交的项目操作、每一个被追问卡住又想通的知识点、每一条项目运行信号——理论颗粒度上看，这是百万级的信息点位。</p>
+<p>求职智能体要做的事情，就是把这百万级的信息，折叠成用人单位一眼看得懂的结构，而不是原样甩给 HR。</p>
+">
+  <span class="eyebrow">第四部分 · 创新亮点 · 求职智能体</span>
+  <h2 style="color:#F2F7F6;text-align:center">传统推荐表 VS 求职智能体</h2>
+  <div class="hero-vs">
+    <div class="side old">
+      <div class="num">100</div>
+      <div class="lbl">传统推荐表<br>用人单位看到的数据点位<br>（课程成绩 + 证书清单）</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="side new">
+      <div class="num">100万</div>
+      <div class="lbl">求职智能体<br>两年内积累的信息颗粒度<br>（项目操作 · 知识点 · 追问过程）</div>
+    </div>
+  </div>
+  <div class="hero-caveat">这里的"百万级"是系统能够承载的<b>信息颗粒度上限</b>——每一次提交的每一行代码、每一次追问的每一个字，理论上都是可沉淀的素材。今天现场演示的示范学生，系统已为其结构化写入 <b>1874 条</b>真实证据记录，覆盖全部 463 个知识点与两个真实项目；不确定的地方，系统明确标注"数据不足"，不假装比实际更精确。</div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>11</span></div>
+</section>
+
+<!-- ══ 12 四层结构与判定原则 ══ -->
+<section class="slide" data-sect="四 · 四层结构" data-script="
+<p>求职智能体把信息折成四层。第一层是岗位需求本身；第二层是拆解出的能力维度，可以再往下展开成多级子维度；第三层落到具体知识点与项目信号类别；第四层是这个学生名下每一条真实的作答记录与项目提交信号。</p>
+<p>判定原则和整套系统完全一致：匹配度、证据条数、差距清单，全部由确定性算法计算并附带置信度；只有把这些字段组织成一段面向 HR 的文字叙述时，才交给大模型，而且系统提示词明确要求——弱项必须照实写出，不能只挑亮点，不能引入字段之外的任何事实。换一家大模型厂商，匹配度分数一个字都不会变。</p>
+">
+  <span class="eyebrow">第四部分 · 四层结构</span>
+  <h2>四层拆解：从岗位需求，落到一条条真实记录</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="t"><strong>岗位需求</strong>　这个岗位要什么——由企业/教师维护的配置数据</div></div>
+      <div class="step"><div class="n">2</div><div class="t"><strong>能力维度分解树</strong>　拆成可判定的能力维度，可再向下展开多级</div></div>
+      <div class="step"><div class="n">3</div><div class="t"><strong>知识点 / 项目信号类别</strong>　每个维度背后具体是哪些知识点、哪类项目证据</div></div>
+      <div class="step"><div class="n">4</div><div class="t"><strong>原始记录</strong>　这个学生名下每一条真实的作答记录、每一条项目信号</div></div>
+    </div>
+    <div class="g2" style="flex:1;min-height:0">
+      <div class="card tint"><div class="num">确定性部分</div><h3>匹配度 / 证据条数 / 差距清单</h3><p>由算法折叠 L1 知识图谱 + L2 掌握质量 + 项目信号计算得出，附带 confidence 与 evidence_count，不由模型判断。</p></div>
+      <div class="card tint"><div class="num">表达部分（唯一用到大模型的地方）</div><h3>把结构化字段写成一段简历叙述</h3><p>提示词明确要求：弱项照实写出，不能只挑亮点，不能引入字段之外的任何事实——换一家大模型厂商，匹配度分数不会变。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>12</span></div>
+</section>
+
+<!-- ══ 13 现场演示：求职智能体四层旋转 ══ -->
+<section class="slide dark" data-sect="四 · 现场演示" data-script="
+<p>现在现场演示求职智能体的四层图谱——这是一名已完成全部培养计划、正在求职的示范学生，面向"机器视觉算法工程师"这个岗位的真实匹配结果。</p>
+<p>中心金色球是岗位本身，往外一圈圈铺开是能力维度分解树，第三层是具体知识点与信号类别，最外一层暗橙色的密集小点，就是这个学生名下真实的随堂测验、作业、项目提交记录——每一个点都能点开查看具体是哪一次、结果如何。这一层因为浏览器渲染上限做了截断显示，但截断前的真实条数系统会如实标注在下方，不会藏起来。</p>
+">
+  <span class="eyebrow">第四部分 · 现场演示 · 求职智能体</span>
+  <h2 style="color:#F2F7F6">求职智能体：四层图谱，实时旋转</h2>
+  <div class="rule"></div>
+  <div class="viz-wrap">
+    <div class="kg-wrap" id="viz-career">
+      <div class="viz-fallback">正在加载求职智能体真实数据…如长时间未显示，请确认本页是通过本地 HTTP 服务器打开的。</div>
+    </div>
+    <div class="viz-cap" id="career-cap">
+      <span>加载中…</span>
+      <span>亮色线 = 结构关系 · 暗橙色细线 = 从知识点渗出的原始证据 · 左键拖拽可手动接管旋转</span>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>13</span></div>
+</section>
+
+<!-- ══ 14 真实案例：匹配度报告 ══ -->
+<section class="slide" data-sect="四 · 真实案例" data-script="
+<p>展开看这名示范学生对"机器视觉算法工程师"岗位的匹配度报告：综合匹配度 83%，置信度 1.0，267 条证据支撑——不是"数据不足，仅供参考"这种兜底提示，是真的算出来的高置信度。</p>
+<p>强项方面，交叉验证、回归模型、过拟合识别等知识点掌握度都在 85% 以上，且都标注了"已跨时间验证"；差距方面，缺陷数据集标注规范、相机标定像素当量等几个知识点掌握度明显偏低——系统如实列出来，不会为了好看隐藏短板。生成的简历文字也严格遵守这个原则：弱项照写，不吹不藏。</p>
+">
+  <span class="eyebrow">第四部分 · 真实案例</span>
+  <h2>示范学生对"机器视觉算法工程师"的匹配度报告</h2>
+  <div class="rule"></div>
+  <div class="g-53" style="flex:1;min-height:0">
+    <div class="body" style="gap:.6rem">
+      <div class="g3">
+        <div class="stat hi"><div class="v">83<small>%</small></div><div class="k">综合匹配度</div></div>
+        <div class="stat hi"><div class="v">1.0</div><div class="k">置信度</div></div>
+        <div class="stat hi"><div class="v">267<small>条</small></div><div class="k">证据支撑</div></div>
+      </div>
+      <h3 style="margin-top:.3rem">匹配的强项（已跨时间验证）</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="lbl">留出法与交叉验证</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:linear-gradient(90deg,var(--s3),var(--s4))"></div></div><span class="val">91%</span></div>
+        <div class="bar-row"><span class="lbl">线性回归模型形式</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:linear-gradient(90deg,var(--s3),var(--s4))"></div></div><span class="val">91%</span></div>
+        <div class="bar-row"><span class="lbl">标定曲线拟合与残差分析</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:linear-gradient(90deg,var(--s3),var(--s4))"></div></div><span class="val">88%</span></div>
+        <div class="bar-row"><span class="lbl">类别不平衡下的评价</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:linear-gradient(90deg,var(--s3),var(--s4))"></div></div><span class="val">88%</span></div>
+      </div>
+    </div>
+    <div class="body" style="gap:.6rem">
+      <h3>尚待提升（差距，如实列出）</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="lbl">缺陷数据集标注规范</span><div class="bar-track"><div class="bar-fill" style="width:49%;background:linear-gradient(90deg,var(--s5),var(--s6))"></div></div><span class="val">49%</span></div>
+        <div class="bar-row"><span class="lbl">相机标定与像素当量</span><div class="bar-track"><div class="bar-fill" style="width:57%;background:linear-gradient(90deg,var(--s5),var(--s6))"></div></div><span class="val">57%</span></div>
+        <div class="bar-row"><span class="lbl">连通域分析与缺陷提取</span><div class="bar-track"><div class="bar-fill" style="width:66%;background:linear-gradient(90deg,var(--s5),var(--s6))"></div></div><span class="val">66%</span></div>
+        <div class="bar-row"><span class="lbl">波长高度标定数据采集</span><div class="bar-track"><div class="bar-fill" style="width:71%;background:linear-gradient(90deg,var(--s5),var(--s6))"></div></div><span class="val">71%</span></div>
+      </div>
+      <div class="quote" style="margin-top:.4rem">生成简历时系统提示词强制要求：<strong>弱项必须照实写出，不能只挑亮点</strong>——这是防止求职智能体沦为"AI 吹牛工具"的关键设计。</div>
+    </div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>14</span></div>
+</section>
+
+<!-- ══ 15 成效验证设计 ══ -->
+<section class="slide" data-sect="五 · 成效验证" data-script="
+<p>第五部分，成效验证设计。我们对自己提出的要求是：不能靠感觉说"这个班教得好"，要能拿出经得起推敲的证据。</p>
+<p>研究设计上，53 人实验班与 75 人对照组在选拔分数线两侧近乎随机分布，构成断点回归设计，可以排除生源本身的选择偏倚；入学时已完成统一的 T0 基线测试。评价指标明确排除"当场正确率、做题数量、停留时长"，只认延迟后测表现、迁移任务表现、项目产出质量、主动使用率这四项——因为这四项才是真正学会了的信号，前面那些一旦被当成优化目标，就会被应试式地刷出来，失去意义。两年观测期内，无论实验班表现如何，我们承诺不从实验班淘汰任何学生，避免差异流失摧毁整个准实验设计。</p>
+">
+  <span class="eyebrow">第五部分 · 成效验证</span>
+  <h2>不靠感觉，靠经得起推敲的研究设计</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card"><div class="num">设计</div><h3>断点回归（RDD）</h3><p>53 人实验班 vs 75 人对照组，选拔线两侧近乎随机，可排除生源选择偏倚；入学已完成统一 T0 基线测试。</p></div>
+      <div class="card"><div class="num">指标</div><h3>四项合法优化目标</h3><p><strong>延迟后测表现 · 迁移任务表现 · 项目产出质量 · 主动使用率</strong>——明确排除当场正确率、做题数量、停留时长。</p></div>
+      <div class="card"><div class="num">承诺</div><h3>两年内不做差异化淘汰</h3><p>无论表现如何，两年观测期内不从实验班淘汰学生，避免差异流失摧毁整个准实验设计。</p></div>
+    </div>
+    <div class="quote">一句话原则：<strong>指标一旦被当成优化目标，就会被应试式地刷出来，然后失去意义</strong>——这是我们所有考核设计的第一约束。</div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>15</span></div>
+</section>
+
+<!-- ══ 16 下一步计划 / 请示 ══ -->
+<section class="slide" data-sect="五 · 下一步" data-script="
+<p>下一步计划有三件事。第一，T1 到 T5 各测点的平行卷与迁移任务命题，把纵向追踪真正跑起来。第二，新建知识点与候选任务映射的教师实审，采纳率是判断自动匹配是否可用的唯一诚实指标，目前尚无判决，需要各教研室老师配合。第三，求职智能体从示范数据走向真实毕业生数据，并接入更多真实合作企业的岗位需求。</p>
+<p>需要学校层面支持的，主要是两点：一是协调各专业教研室配合新建知识点与任务映射的审核工作；二是推动求职智能体与企业合作渠道对接，把示例岗位换成真实岗位。以上是我们的汇报，请各位领导批评指正。</p>
+">
+  <span class="eyebrow">第五部分 · 下一步计划</span>
+  <h2>三件正在做的事，两点需要学校支持</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="g3" style="flex:1;min-height:0">
+      <div class="card"><div class="num">01</div><h3>纵向追踪真正跑起来</h3><p>T1–T5 各测点平行卷与迁移任务命题，验证"延迟后测""迁移表现"这两项核心指标。</p></div>
+      <div class="card"><div class="num">02</div><h3>教师实审知识点与任务映射</h3><p>候选映射教师采纳率，是判断自动匹配是否可用的唯一诚实指标——目前尚无判决。</p></div>
+      <div class="card"><div class="num">03</div><h3>求职智能体走向真实场景</h3><p>从示范数据走向真实毕业生，接入更多真实合作企业岗位需求，替换当前的示例岗位。</p></div>
+    </div>
+    <div class="quote">恳请学校支持：<strong>一、</strong>协调各专业教研室配合新建知识点与任务映射的审核；<strong>二、</strong>推动求职智能体对接真实企业合作渠道。以上汇报，请各位领导批评指正。</div>
+  </div>
+  <div class="foot"><span>项目驱动的人工智能卓越工程师人才培养探索</span><span>16</span></div>
+</section>
+
+<!-- ══ 17 致谢 ══ -->
+<section class="slide dark cover" data-sect="致谢" data-script="
+<p>汇报完毕，谢谢各位领导。</p>
+">
+  <div class="sup">福建理工大学 · 人工智能与交通工程学院</div>
+  <h1>谢谢</h1>
+  <div class="sub">恳请各位领导批评指正</div>
+  <div class="spectrum-bar"></div>
+  <div class="meta">人工智能与交通工程学院院长工作室 · 2026 年 9 月</div>
+</section>
+
+</div>
+
+<aside id="script" aria-label="演讲讲稿" hidden>
+  <header>
+    <span class="h">讲稿 SPEAKER NOTES</span>
+    <span class="t" id="sc-meta"></span>
+  </header>
+  <div class="txt" id="sc-txt"></div>
+</aside>
+
+<div id="ctl">
+  <button id="b-script" title="显示 / 隐藏讲稿（N）">讲稿 N</button>
+  <button id="b-theme" title="切换深浅色（T）">明暗 T</button>
+  <button id="b-prev" title="上一页（←）">←</button>
+  <button id="b-next" title="下一页（→）">→</button>
+</div>
+
+<script type="module">
+  import { mountUniverse } from './assets/graph3d.js';
+  import { mountCareer } from './assets/career3d.js';
+
+  const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+
+  // 根因回溯的轻量本地版：知识宇宙的"根因回溯"按钮默认会请求后端 API，
+  // 这份汇报是离线快照、没有后端——用已经加载进来的真实掌握度数据，
+  // 沿前置边本地走一遍同样的逻辑（找掌握度最低的前置链），而不是禁用按钮。
+  function localRootCause(data, id) {
+    const byId = new Map(data.nodes.map((n) => [n.id, n]));
+    const prereqOf = new Map();
+    for (const [a, b] of data.edges) {
+      if (!prereqOf.has(b)) prereqOf.set(b, []);
+      prereqOf.get(b).push(a);
+    }
+    const threshold = data.threshold ?? 0.75;
+    const start = byId.get(id);
+    if (!start || start.mastery === undefined || start.mastery === null || start.mastery >= threshold) {
+      return { is_self: true, path: [id], depth: 0 };
+    }
+    const path = [id], seen = new Set([id]);
+    let cur = id;
+    for (let depth = 0; depth < 12; depth++) {
+      const cands = (prereqOf.get(cur) || []).filter((p) => !seen.has(p));
+      if (!cands.length) break;
+      let worst = null, worstV = 1;
+      for (const p of cands) {
+        const n = byId.get(p);
+        const v = (n && n.mastery !== undefined && n.mastery !== null) ? n.mastery : 1;
+        if (v < worstV) { worstV = v; worst = p; }
+      }
+      if (worst === null || worstV >= threshold) break;
+      path.push(worst); seen.add(worst); cur = worst;
+    }
+    const root = byId.get(path[path.length - 1]);
+    return { is_self: path.length === 1, path, depth: path.length - 1, root_name: root ? root.name : '' };
+  }
+
+  async function bootUniverse() {
+    const host = document.getElementById('viz-universe');
+    try {
+      const res = await fetch('./assets/data/universe.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      host.innerHTML = '';
+      mountUniverse(host, { data, fetchRootCause: async (id) => localRootCause(data, id) });
+    } catch (e) {
+      host.innerHTML = '<div class="viz-fallback">知识宇宙加载失败：' + e.message
+        + '　—— 请通过本地 HTTP 服务器打开本页（例如在本文件夹执行 python3 -m http.server），'
+        + '不要直接双击 HTML 文件打开。</div>';
+    }
+  }
+
+  async function bootCareer() {
+    const host = document.getElementById('viz-career');
+    const cap = document.getElementById('career-cap');
+    try {
+      const res = await fetch('./assets/data/career.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      host.innerHTML = '';
+      const detail = document.createElement('div');
+      detail.style.cssText = 'position:absolute;right:12px;top:12px;width:260px;max-height:calc(100% - 24px);'
+        + 'overflow:auto;background:rgba(13,20,34,.93);border:1px solid #2b3a55;border-radius:10px;'
+        + 'color:#cfe0f7;padding:12px 14px;font-size:12.5px;line-height:1.7;z-index:5;display:none';
+      mountCareer(host, {
+        data,
+        onSelect(n) {
+          detail.style.display = 'block';
+          if (n.kind === 'event') {
+            detail.innerHTML = `<b style="color:#fff">一条真实作答记录</b><br>${n.event_type} · ${n.occurred_at}<br>`
+              + (n.is_correct === true ? '答对' : n.is_correct === false ? '答错' : '不参与判分')
+              + ` · 来源 ${n.source}`;
+          } else if (n.kind === 'signal') {
+            detail.innerHTML = `<b style="color:#fff">一条真实项目信号</b><br>${n.signal_class} · ${n.occurred_at}<br>数值 ${n.value}`;
+          } else if (n.kind === 'signal_group') {
+            detail.innerHTML = `<b style="color:#fff">信号类别：${n.name}</b><br>点开旁边的小球查看每一条具体记录`;
+          } else {
+            detail.innerHTML = `<b style="color:#fff">${n.name}</b>${n.code ? ' (' + n.code + ')' : ''}<br>`
+              + (n.mastery !== undefined && n.mastery !== null
+                ? `掌握度 ${Math.round(n.mastery * 100)}% · 折算当前 ${Math.round((n.retained || 0) * 100)}%`
+                  + (n.validated ? ' · 已跨时间验证' : '') + ` · 证据 ${n.evidence_count ?? 0} 条`
+                : (n.weight !== undefined ? `权重 ${n.weight}` : '岗位本身'));
+          }
+        },
+      });
+      host.appendChild(detail);
+      cap.innerHTML = `<span>渲染 <b>${data.rendered_evidence}</b> 个第四层证据点`
+        + `（真实记录共 <b>${data.total_evidence}</b> 条）· 共 <b>${data.nodes.length}</b> 个节点</span>`
+        + `<span>亮色线 = 结构关系 · 暗橙色细线 = 原始证据 · 左键拖拽可手动接管旋转 · 单击球体查看详情</span>`;
+    } catch (e) {
+      host.innerHTML = '<div class="viz-fallback">求职智能体视图加载失败：' + e.message
+        + '　—— 请通过本地 HTTP 服务器打开本页。</div>';
+    }
+  }
+
+  bootUniverse();
+  bootCareer();
+</script>
+
+<script>
+(function(){
+  // 内联 onload 若被 CSP 拦下，这里兜底激活字体（有网即升级，无网维持系统字体）
+  Array.prototype.forEach.call(document.querySelectorAll('link[media="print"]'),
+    function(l){ l.media = 'all'; });
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var fill = document.getElementById('rail-fill');
+  var panel = document.getElementById('script');
+  var scTxt = document.getElementById('sc-txt');
+  var scMeta = document.getElementById('sc-meta');
+  var i = 0, open = false;
+
+  // 按 245 字/分钟的正式汇报语速估算配速
+  var secs = slides.map(function(s){
+    var t = (s.getAttribute('data-script')||'').replace(/<[^>]+>/g,'');
+    return Math.round(t.length / 245 * 60);
+  });
+  var cum = secs.reduce(function(a,v){ a.push((a[a.length-1]||0) + v); return a; }, []);
+  var total = cum[cum.length-1] || 0;
+  function fmt(s){ return Math.floor(s/60) + '′' + ('0' + (s%60)).slice(-2) + '″'; }
+
+  function render(){
+    slides.forEach(function(s,n){ s.classList.toggle('on', n===i); });
+    fill.style.width = ((i+1)/slides.length*100) + '%';
+    var s = slides[i];
+    scTxt.innerHTML = s.getAttribute('data-script') || '<p>（本页无讲稿）</p>';
+    scMeta.textContent = (s.getAttribute('data-sect')||'') + '　' + (i+1) + '/' + slides.length
+                       + '　本页 ' + secs[i] + '″　累计 ' + fmt(cum[i]) + ' / ' + fmt(total);
+    scTxt.scrollTop = 0;
+    try{ location.hash = 'p' + (i+1); }catch(e){}
+  }
+  function go(n){ i = Math.max(0, Math.min(slides.length-1, n)); render(); }
+  function toggleScript(){
+    open = !open;
+    panel.hidden = !open;
+    panel.classList.toggle('open', open);
+  }
+  function toggleTheme(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var dark = cur ? cur === 'dark'
+                   : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); go(i+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(i-1); }
+    else if(e.key==='Home'){ go(0); }
+    else if(e.key==='End'){ go(slides.length-1); }
+    else if(e.key==='n'||e.key==='N'){ toggleScript(); }
+    else if(e.key==='t'||e.key==='T'){ toggleTheme(); }
+  });
+  document.getElementById('b-next').onclick = function(){ go(i+1); };
+  document.getElementById('b-prev').onclick = function(){ go(i-1); };
+  document.getElementById('b-script').onclick = toggleScript;
+  document.getElementById('b-theme').onclick = toggleTheme;
+  document.getElementById('deck').addEventListener('click', function(e){
+    if(e.target.closest('#ctl') || e.target.closest('.kg-wrap')) return;
+    go(i+1);
+  });
+
+  var m = /^#p(\d+)$/.exec(location.hash||'');
+  go(m ? parseInt(m[1],10)-1 : 0);
+})();
+</script>
+
+</body>
+</html>
