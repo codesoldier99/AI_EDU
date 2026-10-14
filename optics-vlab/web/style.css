@@ -20,6 +20,8 @@ header.top { display: flex; align-items: center; gap: 16px; padding: 10px 16px; 
 .act-chip.done { color: var(--good); border-color: rgba(74,222,128,.4); }
 .score-pill { font-family: var(--mono); padding: 4px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); white-space: nowrap; }
 .who { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.bench-link { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(94,234,212,.4); color: var(--accent); text-decoration: none; white-space: nowrap; }
+.bench-link:hover { background: rgba(94,234,212,.08); }
 
 main.work { display: grid; grid-template-columns: 230px 1fr 380px; min-height: 0; }
 #steps { border-right: 1px solid var(--line); overflow: auto; padding: 8px; background: #0c1220; }
@@ -74,14 +76,35 @@ textarea { min-height: 70px; resize: vertical; }
 .next { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
 .next .btn.primary { margin-left: auto; }
 
-#tutor { border-top: 1px solid var(--line); padding: 10px 16px; max-height: 38%; display: flex; flex-direction: column; min-height: 0; }
-#tutor .head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-#tutor .head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-#tutor .log { overflow: auto; margin: 8px 0; font-size: 13px; min-height: 40px; }
-#tutor .msg { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); }
-#tutor .msg.me { background: #0c2a35; margin-left: 24px; }
-#tutor .msg .lv { font-size: 11px; color: var(--warn); }
-#tutor form { display: flex; gap: 6px; }
+.step-status { padding: 0 16px 8px; font-size: 12px; }
+.step-status.ok { color: var(--good); } .step-status.todo { color: var(--warn); }
+
+/* AI 问答（主实验与成像选型台共用） */
+#tutor { border-top: 1px solid var(--line); padding: 10px 16px; height: 46%; display: flex; flex-direction: column; min-height: 0; }
+.ai-chat .head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ai-chat .head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.ai-chat.busy .head .dot { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.ai-chat .quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.btn.mini { padding: 3px 8px; font-size: 12px; }
+.ai-chat .log { overflow: auto; margin: 8px 0; font-size: 13px; min-height: 60px; flex: 1; }
+.ai-chat .msg { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); }
+.ai-chat .msg p { margin: 4px 0; } .ai-chat .msg ul, .ai-chat .msg ol { margin: 4px 0; padding-left: 20px; }
+.ai-chat .msg code { font-family: var(--mono); background: #0c1220; padding: 0 4px; border-radius: 4px; color: #fde68a; }
+.ai-chat .msg.me { background: #0c2a35; margin-left: 24px; }
+.ai-chat .msg.sys { background: none; text-align: center; padding: 0; }
+.ai-chat .msg.wait { color: var(--ink-3); font-style: italic; }
+.ai-chat .ai-fig { margin: 6px 0 0; }
+.ai-chat .ai-fig img { width: 100%; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: #0a0e17; }
+.ai-chat .ai-fig figcaption { font-size: 11px; color: var(--ink-3); }
+.ai-chat .res { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.ai-chat .res a { font-size: 12px; text-decoration: none; }
+.ai-chat .res a:hover { text-decoration: underline; }
+.ai-chat form { display: flex; gap: 6px; align-items: flex-end; }
+.ai-chat textarea { min-height: 36px; max-height: 120px; resize: vertical; }
+.ai-chat.big { position: fixed; right: 16px; bottom: 16px; width: min(720px, calc(100vw - 32px)); height: min(80vh, 860px); z-index: 40; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.zoom { width: min(1100px, 96vw); }
+.zoom img { width: 100%; background: #0a0e17; border-radius: 10px; }
 
 /* 2D 视图 */
 .board { display: grid; gap: 14px; }
@@ -138,8 +161,9 @@ table.list th { color: var(--ink-3); font-weight: 500; }
   .step-item { flex: none; }
   .step-item .t { display: none; }
   #panel { border-left: 0; }
-  #tutor { max-height: none; }
+  #tutor { height: 70vh; }
   .acts { display: none; }
   .hud h2 { font-size: 20px; }
   #inst { width: calc(100% - 24px); height: 160px; }
 }
+#task .lab-link { margin-top: 6px; font-size: 13px; }

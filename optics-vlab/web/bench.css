@@ -1,0 +1,57 @@
+/* 光学工作台：复用 style.css 的色板与按钮，只补布局 */
+.bwork { display: grid; grid-template-columns: 220px 1fr 360px; min-height: 0; }
+#drawer { border-right: 1px solid var(--line); background: #0c1220; padding: 8px 10px; overflow: auto; }
+#drawer h4, #side h4 { margin: 14px 2px 8px; font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: .05em; }
+#parts { display: grid; gap: 6px; }
+.part { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; font-size: 13px; }
+.part:hover { border-color: var(--accent); }
+.part i { width: 18px; height: 18px; flex: none; display: grid; place-items: center; font-style: normal; color: var(--accent); font-family: var(--mono); }
+.keys { line-height: 1.8; }
+#drawer .row .btn { font-size: 12px; padding: 4px 8px; }
+
+#table { position: relative; min-height: 0; overflow: hidden; background: #070a10; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#cv.dragging { cursor: grabbing; }
+.readout { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 10px; align-items: flex-end; pointer-events: none; flex-wrap: wrap; max-width: calc(100% - 24px); }
+.readout .card { pointer-events: auto; padding: 8px 10px; }
+.readout dl { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; font-size: 12px; }
+.readout dt { color: var(--ink-3); }
+.readout dd { margin: 0; font-family: var(--mono); color: var(--ink); text-align: right; }
+.readout canvas { display: block; width: 248px; height: 80px; }
+
+#side { border-left: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.task h3 { margin: 0 0 2px; font-size: 16px; color: var(--accent); }
+.task .concept { color: var(--ink-2); font-size: 12px; margin-bottom: 8px; }
+.task p { margin: 6px 0; }
+.checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.checks li { display: flex; gap: 6px; }
+.checks li b { width: 16px; flex: none; }
+.checks .ok b { color: var(--good); }
+.checks .no b { color: var(--bad); }
+.pass-banner { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(74,222,128,.12); border: 1px solid rgba(74,222,128,.45); color: var(--good); font-weight: 600; }
+.hint { margin-top: 6px; padding: 6px 8px; border-left: 2px solid var(--accent-2); background: rgba(56,189,248,.06); font-size: 13px; }
+.props { display: grid; grid-template-columns: 56px 1fr; gap: 6px 8px; align-items: center; font-size: 13px; }
+.props label { color: var(--ink-3); }
+.choice { display: flex; gap: 6px; flex-wrap: wrap; }
+.choice label { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+.choice input { display: none; }
+.choice input:checked + span { color: var(--accent); }
+.choice label:has(input:checked) { border-color: var(--accent); background: rgba(94,234,212,.08); }
+.act-chip { cursor: pointer; background: none; font: inherit; font-size: 12px; }
+
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+#toast.on { opacity: 1; }
+
+@media (max-width: 1000px) {
+  .app.bench { height: auto; min-height: 100vh; }
+  .bwork { grid-template-columns: 1fr; }
+  #table { height: 62vh; order: 1; }
+  #side { order: 2; border-left: 0; border-top: 1px solid var(--line); }
+  #drawer { order: 3; border-right: 0; border-top: 1px solid var(--line); }
+  #parts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  header.top { flex-wrap: wrap; }
+  .acts { margin-left: 0; flex-wrap: wrap; }
+  .readout canvas { width: 200px; }
+}
+.task .ask { display: block; margin: 10px 0 4px; color: var(--ink-2); font-size: 13px; }
+.app.bench .acts { display: flex; flex-wrap: wrap; }

@@ -1,0 +1,33 @@
+main.lab { display: grid; grid-template-columns: 300px 1fr 400px; min-height: 0; }
+.cfg { border-right: 1px solid var(--line); overflow: auto; padding: 10px 14px; background: #0c1220; }
+.cfg h3 { font-size: 13px; color: var(--accent); margin: 14px 0 6px; letter-spacing: .04em; }
+.cfg h3:first-child { margin-top: 4px; }
+.cfg .note { font-size: 12px; color: var(--ink-3); margin: 4px 0 6px; min-height: 16px; }
+.cfg .ctl { margin: 8px 0; }
+.cfg .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.views { overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.viewbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.chk { display: flex; gap: 4px; align-items: center; }
+.pair { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.shot { margin: 0; background: #05070b; border: 1px solid var(--line); border-radius: 10px; padding: 8px; position: relative; flex: 1 1 300px; max-width: 500px; }
+.shot.mini { flex: 0 0 auto; max-width: 240px; }
+.shot figcaption { font-size: 12px; margin-bottom: 6px; color: var(--ink-2); }
+.shot canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; border-radius: 6px; background: #000; }
+.shot.mini canvas { image-rendering: auto; }
+.shot.off canvas { opacity: .25; }
+.scalebar { position: absolute; left: 18px; bottom: 16px; font: 11px var(--mono); color: #fff; text-shadow: 0 0 3px #000; }
+.scalebar i { display: block; height: 3px; background: #fff; margin-bottom: 2px; box-shadow: 0 0 3px #000; }
+.verdict { font-size: 13px; }
+.verdict.ok { border-color: rgba(74,222,128,.5); }
+.verdict.bad { border-color: rgba(251,191,36,.5); }
+.verdict ul { margin: 6px 0 0; padding-left: 20px; }
+table.cmp td:nth-child(2), table.cmp td:nth-child(3) { font-family: var(--mono); }
+table.cmp td.good { color: var(--good); } table.cmp td.bad { color: var(--bad); } table.cmp td.warn { color: var(--warn); }
+.side { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.side #tutor { height: 100%; border-top: 0; }
+@media (max-width: 1100px) {
+  main.lab { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .cfg { border-right: 0; border-bottom: 1px solid var(--line); }
+  .side #tutor { height: 70vh; }
+}

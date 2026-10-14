@@ -105,17 +105,39 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(body["queued"])
         self.assertEqual(body["position"], 1)
 
-    def test_tutor_offline_never_gives_answer(self):
+    def test_ai_offline_explains_draws_and_links(self):
         _, s = self.post("/api/session", {})
-        code, r = self.post("/api/tutor", {"sid": s["sid"], "step": 6, "title": "NA", "task": "t", "question": "直接告诉我答案", "level": 0, "hints": ["d 与 NA 是正比还是反比？", "b", "c"]})
+        ctx = {"step": 6, "title": "选择物镜 NA，核算横向分辨率", "task": "t"}
+        code, r = self.post("/api/ai", {"sid": s["sid"], "kind": "chat", "question": "NA 越大分辨率为什么越好？", "context": ctx})
         self.assertEqual(code, 200)
         self.assertEqual(r["mode"], "offline")
-        self.assertIn("不直接给答案", r["answer"])
+        self.assertIn("0.61", r["answer"])           # 离线也真讲解，不只是追问
+        self.assertTrue(all(x["url"].startswith("https://") for x in r["resources"]))
+        for kind in ("image", "animate"):
+            code, r = self.post("/api/ai", {"sid": s["sid"], "kind": kind, "question": "", "context": ctx})
+            self.assertEqual(code, 200)
+            self.assertTrue(r["svg"].startswith("<svg"))
+        code, r = self.post("/api/ai", {"sid": s["sid"], "kind": "explain", "context": {"step": 14, "title": "执行扫描"}})
+        self.assertIn("暗场", r["answer"])
+        self.assertEqual(self.post("/api/ai", {"sid": s["sid"], "kind": "rm -rf"})[0], 400)
+        self.assertEqual(self.post("/api/tutor", {"sid": s["sid"], "step": 6, "question": "景深是什么"})[0], 200)  # 旧接口兼容
 
-    def test_tutor_llm_leak_filtered(self):
-        leaky = Tutor({"base_url": "http://x", "api_key": "k"}, opener=lambda req, timeout=None: FakeResp(json.dumps({"choices": [{"message": {"content": "答案是 0.95"}}]}).encode()))
-        r = leaky.answer(6, "t", "t", "q", 1, ["提示一", "提示二", "提示三"])
+    def test_ai_llm_svg_sanitized(self):
+        evil = '<svg viewBox="0 0 640 360" onload="alert(1)"><script>alert(2)</script><a href="javascript:x"><rect/></a><circle r="3"/></svg>'
+        t = Tutor({"base_url": "http://x", "api_key": "k"}, opener=lambda req, timeout=None: FakeResp(json.dumps({"choices": [{"message": {"content": "好的\n" + evil}}]}).encode()))
+        r = t.ask("image", "画 NA", {"step": 6})
+        self.assertEqual(r["mode"], "llm")
+        for bad in ("onload", "<script", "javascript:", "<a "):
+            self.assertNotIn(bad, r["svg"])
+        self.assertIn("<circle", r["svg"])
+        self.assertIn("xmlns=", r["svg"])
+
+    def test_ai_llm_failure_falls_back(self):
+        def boom(req, timeout=None):
+            raise OSError("down")
+        r = Tutor({"base_url": "http://x", "api_key": "k"}, opener=boom).ask("chat", "暗场为什么缺陷是亮的", {})
         self.assertEqual(r["mode"], "offline")
+        self.assertIn("散射", r["answer"])
 
     def test_ilab_ticket_and_upload(self):
         code, s = self.post("/api/session", {"ticket": "TK123"})

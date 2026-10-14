@@ -17,6 +17,8 @@
         <small>福建理工大学 · 人工智能与交通工程学院 · 产业场景：福建福特科光电 楔角片产线</small>
       </div>
       <div class="acts" id="acts"></div>
+      <a class="bench-link" href="imaging.html" target="_blank" rel="noopener" title="相机 × 镜头 × 光源：换参数、看图像、对比 A/B">成像选型台 ↗</a>
+      <a class="bench-link" href="bench.html" target="_blank" rel="noopener" title="开放实验：亲手搭光路（测焦距、扩束器、颜色即位置）">光学工作台 ↗</a>
       <span class="score-pill" id="score">0 / 100</span>
       <span class="who" id="who"></span>
     </header>
@@ -31,12 +33,9 @@
       <aside id="panel">
         <div id="task"></div>
         <div id="controls"></div>
-        <div class="next"><span class="muted" id="stepScore"></span><button class="btn primary" id="btnNext">完成本步 →</button></div>
-        <div id="tutor">
-          <div class="head"><span class="dot"></span><b>AI 带教</b><span class="tag ai" id="tutorMode">离线</span><button class="btn ghost" id="btnHint" style="margin-left:auto">我卡住了</button></div>
-          <div class="log" id="tutorLog"></div>
-          <form id="tutorForm"><input type="text" id="tutorInput" placeholder="问助教（它只追问和提示，不替你给答案）" autocomplete="off"><button class="btn">问</button></form>
-        </div>
+        <div class="next"><button class="btn" id="btnPrev">← 上一步</button><span class="muted" id="stepScore"></span><button class="btn primary" id="btnNext">下一步 →</button></div>
+        <div class="step-status muted" id="stepStatus"></div>
+        <div id="tutor"></div>
       </aside>
     </main>
   </div>

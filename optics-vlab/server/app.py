@@ -1,7 +1,7 @@
 """虚拟仿真实验后端：Python 标准库 HTTP 服务 + SQLite。零第三方依赖。
 
 职责只有四件：发会话（含实验空间 ticket 换 token、并发闸门排队）、收事件（只追加）、
-代理 AI 带教（密钥不下发浏览器）、收报告并回传实验空间。仿真计算全部在浏览器端完成。
+代理 AI 问答（密钥不下发浏览器）、收报告并回传实验空间。仿真计算全部在浏览器端完成。
 
 运行：python3 server/app.py --config config.json   （默认 0.0.0.0:8910）
 """
@@ -108,15 +108,28 @@ class App:
         self.store.append_event(sid, etype, body.get("payload") or {}, str(body.get("at", ""))[:40])
         return 200, {"ok": True}
 
-    def api_tutor(self, body):
+    def api_ai(self, body):
+        """AI 问答：讲解 / 问答 / 示意图 / 动画 / 学习资源。只留痕，不进成绩。"""
         sid = str(body.get("sid", ""))
         if not SID_RE.match(sid) or not self.store.touch(sid):
             return 404, {"error": "unknown session"}
-        q = str(body.get("question", ""))[:500]
-        r = self.tutor.answer(int(body.get("step") or 0), str(body.get("title", ""))[:80], str(body.get("task", ""))[:600],
-                              q, int(body.get("level") or 0), [str(h)[:300] for h in (body.get("hints") or [])][:3])
-        self.store.append_event(sid, "tutor_answer", {"step": body.get("step"), "q": q, "mode": r["mode"], "a": r["answer"][:600]})
+        kind = str(body.get("kind") or "chat")
+        if kind not in ("chat", "explain", "image", "animate", "resources"):
+            return 400, {"error": "bad kind"}
+        q = str(body.get("question", ""))[:800]
+        c = body.get("context") or {}
+        ctx = {"step": int(c.get("step") or 0) if str(c.get("step") or "0").isdigit() else 0, "title": str(c.get("title", ""))[:80],
+               "task": str(c.get("task", ""))[:600], "extra": str(c.get("extra", ""))[:1200]}
+        hist = [{"role": str(h.get("role")), "content": str(h.get("content", ""))[:1200]} for h in (body.get("history") or [])[-6:] if isinstance(h, dict)]
+        r = self.tutor.ask(kind, q, ctx, hist)
+        self.store.append_event(sid, "ai_ask", {"step": ctx["step"], "page": str(c.get("page", ""))[:20], "kind": kind, "q": q,
+                                                "mode": r["mode"], "a": str(r.get("answer", ""))[:600], "svg": bool(r.get("svg"))})
         return 200, r
+
+    def api_tutor(self, body):
+        """旧版接口（缓存里的旧页面还会调）：转成问答"""
+        return self.api_ai({"sid": body.get("sid"), "kind": "chat", "question": body.get("question"),
+                            "context": {"step": body.get("step"), "title": body.get("title"), "task": body.get("task")}})
 
     def api_report(self, body):
         sid = str(body.get("sid", ""))
@@ -155,7 +168,7 @@ class App:
 
 
 def make_handler(app):
-    routes_post = {"/api/session": app.api_session, "/api/event": app.api_event, "/api/tutor": app.api_tutor, "/api/report": app.api_report}
+    routes_post = {"/api/session": app.api_session, "/api/event": app.api_event, "/api/tutor": app.api_tutor, "/api/ai": app.api_ai, "/api/report": app.api_report}
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "vlab"

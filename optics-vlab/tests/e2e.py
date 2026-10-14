@@ -13,7 +13,8 @@ def slider(pg, sel, val):
 
 def nxt(pg, step, timeout=60):
     t0 = time.time()
-    while pg.is_disabled('#btnNext'):
+    # 下一步按钮不再拦人；以“本步操作已完成”状态作为每步做完的判据
+    while 'ok' not in (pg.get_attribute('#stepStatus', 'class') or ''):
         if time.time() - t0 > timeout: raise RuntimeError(f'第 {step} 步无法完成：{pg.inner_text("#controls")[:300]}')
         time.sleep(0.2)
     if SHOT: pg.screenshot(path=f'{SHOT}/e2e-{step:02d}.png')

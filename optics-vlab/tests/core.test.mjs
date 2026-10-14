@@ -7,6 +7,9 @@ import * as I from '../web/core/inspect.js';
 import { trainEnsemble, confusion } from '../web/core/learn.js';
 import { clopperPearsonLower, cohenKappa } from '../web/core/stats.js';
 import { STEPS, scoreAll, chooseDrift } from '../web/core/steps.js';
+import * as B from '../web/core/bench.js';
+import { TASKS, runCheck } from '../web/core/bench-tasks.js';
+import * as IM from '../web/core/imaging.js';
 
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; console.log('✓', name); } catch (e) { console.error('✗', name, '\n ', e.message); process.exitCode = 1; } };
@@ -155,6 +158,120 @@ test('评分：空记录得 0 分；评分不受提示使用影响（提示依�
 test('故障导演：确定性规则（同记录同结果）', () => {
   assert.equal(chooseDrift({}), 'lens');
   assert.equal(chooseDrift({}), chooseDrift({}));
+});
+
+// ---------- 光学工作台：每个零件钉在解析解上 ----------
+const mono = (x, y, angle, lam, extra = {}) => ({ id: 'src', type: 'point', x, y, angle, spread: 6, n: 41, lams: [lam], ...extra });
+test('工作台·薄透镜成像公式：物距 100、f=50 → 像距 100', () => {
+  const sc = { elements: [mono(0, 0, 0, 587.56), B.makeElement('L-50', 'l', 100, 0, 0), B.makeElement('DET', 'd', 200, 0, 0)] };
+  const st = B.detectorStats(B.trace(sc).hits.d);
+  near(st.rms, 0, 1e-9, '像点光斑'); near(st.centroid, 0, 1e-9, '像点在轴上');
+});
+test('工作台·色散焦移：f(λ)=f0(nd−1)/(n(λ)−1)，N-SF11 蓝短红长', () => {
+  const L = B.makeElement('CL-SF11', 'l', 0, 0, 0);
+  near(B.lensFocal(L, 587.56), 40, 1e-9, 'd 线焦距');
+  assert.ok(B.lensFocal(L, 400) < B.lensFocal(L, 700));
+  near(B.lensFocal(L, 400), 40 * (O.refractiveIndex('N-SF11', 587.56) - 1) / (O.refractiveIndex('N-SF11', 400) - 1), 1e-9, 'f(400)');
+});
+test('工作台·反射定律：45° 平面镜把 +x 光转向 ±y', () => {
+  const sc = { elements: [B.makeElement('SRC-G', 's', 0, 0, 0), B.makeElement('M-25', 'm', 50, 0, 135), B.makeElement('DET', 'd', 50, 60, 90)] };
+  const st = B.detectorStats(B.trace(sc).hits.d);
+  assert.ok(st.n > 0, '探测器收到反射光'); near(st.spreadDeg, 0, 1e-9, '仍为平行光');
+});
+test('工作台·棱镜最小偏向角与解析解一致（N-BK7, 550 nm）', () => {
+  const n = O.refractiveIndex('N-BK7', 550);
+  const theory = 2 * Math.asin(n * Math.sin(Math.PI / 6)) * 180 / Math.PI - 60;
+  let best = 1e9;
+  for (let a = 0; a < 360; a += 0.05) {
+    const sc = { elements: [{ id: 's', type: 'beam', x: 0, y: 0, angle: 0, width: 0, n: 1, lams: [550] }, { ...B.makeElement('PR-60', 'p', 60, 0, a), glass: 'N-BK7' }] };
+    const pts = B.trace(sc).paths[0].pts;
+    if (pts.length !== 4) continue; // 只看"进一次、出一次"的光线
+    const [p2, p3] = [pts[2], pts[3]];
+    const dev = Math.abs(Math.atan2(p3[1] - p2[1], p3[0] - p2[0])) * 180 / Math.PI;
+    if (dev < best) best = dev;
+  }
+  near(best, theory, 0.02, '最小偏向角');
+});
+test('工作台·全反射：N-SF11 棱镜正入射水平光在第二面全反射', () => {
+  const sc = { elements: [{ id: 's', type: 'beam', x: 0, y: 0, angle: 0, width: 0, n: 1, lams: [550] }, B.makeElement('PR-60', 'p', 50, 0, 90)] };
+  const pts = B.trace(sc).paths[0].pts;
+  assert.ok(pts.length >= 4, '光线在玻璃内多次反射');
+  near(B.refract([1, 0], [-Math.cos(Math.PI / 4), Math.sin(Math.PI / 4)], 1.8, 1) === null ? 1 : 0, 1, 0, '45° 内入射全反射');
+});
+test('工作台·扩束器：倍率 = f₂/f₁，间距错了就不平行', () => {
+  const T = TASKS.find((t) => t.id === 'expander');
+  const f1 = B.lensFocal(B.makeElement('L-25', 'x', 0, 0, 0), 532), f2 = B.lensFocal(B.makeElement('L-75', 'x', 0, 0, 0), 532);
+  const good = T.setup(); good.elements.push(B.makeElement('L-25', 'a', 50, 0, 0), B.makeElement('L-75', 'b', 50 + f1 + f2, 0, 0));
+  assert.equal(runCheck(T, good).pass, true);
+  const bad = T.setup(); bad.elements.push(B.makeElement('L-25', 'a', 50, 0, 0), B.makeElement('L-75', 'b', 50 + f1 + f2 + 3, 0, 0));
+  assert.equal(runCheck(T, bad).pass, false);
+  assert.equal(runCheck(T, T.setup()).pass, false, '初始场景不应通过');
+});
+test('工作台·颜色即位置：针孔远离透镜，光谱峰值单调红移', () => {
+  const T = TASKS.find((t) => t.id === 'confocal');
+  const peaks = [];
+  for (let x = 149; x <= 163; x += 2) { const sc = T.setup(); sc.elements.find((e) => e.id === 'pd').x = x; peaks.push(B.detectorSpectrum(B.trace(sc).hits.pd).peak); }
+  peaks.slice(1).forEach((p, i) => assert.ok(p > peaks[i], `峰值 ${peaks.join(',')}`));
+  const sc = T.setup(); sc.elements.find((e) => e.id === 'pd').x = 159;
+  assert.equal(runCheck(T, sc, { dir: 'red' }).pass, true);
+  assert.equal(runCheck(T, sc, { dir: 'blue' }).pass, false);
+});
+test('工作台·测焦距：未知透镜因人而异；测到焦点并读对才通过', () => {
+  const T = TASKS.find((t) => t.id === 'focal');
+  const fs = new Set(['a', 'b', 'c', 'd', 'e', 'f'].map((k) => T.setup(k).elements[1].f0));
+  assert.ok(fs.size > 1, '不同学生的透镜不同');
+  const sc = T.setup('stu-1'); const L = sc.elements[1]; const f = B.lensFocal(L, 532);
+  assert.equal(runCheck(T, sc, { f }).pass, false, '探测器不在焦点：猜对也不算');
+  sc.elements[2].x = L.x + f;
+  assert.equal(runCheck(T, sc, { f: f * 1.015 }).pass, true);
+  assert.equal(runCheck(T, sc, { f: f * 1.05 }).pass, false);
+});
+test('工作台·场景格式：往返后追迹结果不变；未来版本拒绝打开', () => {
+  const sc = TASKS[2].setup(); sc.elements.find((e) => e.id === 'pd').x = 159;
+  const back = B.deserialize(B.serialize(sc));
+  assert.deepEqual(B.detectorSpectrum(B.trace(back).hits.pd), B.detectorSpectrum(B.trace(sc).hits.pd));
+  assert.deepEqual(B.deserialize(B.serialize(back)), back, '二次往返不变');
+  assert.throws(() => B.deserialize(JSON.stringify({ version: 99, elements: [] })));
+});
+test('工作台·导入清洗：未知类型丢弃、数值钳位、非法玻璃拒绝', () => {
+  const s = B.deserialize(JSON.stringify({ elements: [
+    { id: 'a', type: 'beam', x: 1e9, y: 0, angle: 0, width: 6, n: 99999, lams: [532, 'x', 2000] },
+    { id: 'b', type: 'evil', x: 0 }, { id: '<img>', type: 'detector', x: 0, y: 0, L: 30, onclick: 'x' },
+  ] }));
+  assert.equal(s.elements.length, 2);
+  assert.equal(s.elements[0].x, 5000); assert.equal(s.elements[0].n, 401); assert.deepEqual(s.elements[0].lams, [532]);
+  assert.equal(s.elements[1].onclick, undefined);
+  assert.throws(() => B.deserialize(JSON.stringify({ elements: [{ id: 'l', type: 'lens', glass: 'UNOBTAINIUM', f0: 50, D: 25, x: 0, y: 0 }] })));
+});
+
+// ---------- 成像选型台 ----------
+const imcfg = (cam, lens, light, extra = {}) => ({ cam: IM.CAMERAS.find((x) => x.id === cam), lens: IM.LENSES.find((x) => x.id === lens), light: IM.LIGHTS.find((x) => x.id === light), nm: 525, exposureMs: 2, intensity: 0.6, speed: 0, defocusUm: 0, ...extra });
+test('成像：物方像素 = 像素/倍率，分辨率 0.61λ/NA，NA 越大景深越浅', () => {
+  const m = IM.metrics(imcfg('imx250', 'ob10', 'darkring'));
+  near(m.pObj, 0.345, 1e-9, '物方像素'); near(m.rOpt, 0.61 * 0.525 / 0.28, 1e-9, '瑞利');
+  assert.ok(m.nyquistOk && m.canDig);
+  assert.ok(IM.metrics(imcfg('imx250', 'ob50', 'darkring')).dof < m.dof);
+});
+test('成像：推荐配置判定可用；1× 远心分不清 10 µm 点子；彩色 Bayer 物方像素加倍', () => {
+  assert.ok(IM.verdict(IM.metrics(imcfg('imx250', 'ob10', 'darkring')), imcfg('imx250', 'ob10', 'darkring')).ok);
+  assert.equal(IM.metrics(imcfg('imx250', 'tc1', 'darkring')).canDig, false);
+  near(IM.metrics(imcfg('imx183c', 'ob10', 'coax')).pObj, 2 * IM.metrics(imcfg('imx183', 'ob10', 'coax')).pObj, 1e-9, 'Bayer');
+});
+test('成像：暗场条件 sin(入射角) > NA，高角度环形光配大 NA 物镜会退化成亮场', () => {
+  assert.equal(IM.metrics(imcfg('imx250', 'ob10', 'darkring')).darkfieldOk, true);
+  assert.equal(IM.metrics(imcfg('imx250', 'ob50', 'ring')).darkfieldOk, false);
+  const ok = IM.renderWindow(imcfg('imx250', 'ob10', 'darkring'), { n: 64 });
+  const bad = IM.renderWindow(imcfg('imx250', 'ob10', 'darkring', { lightAngle: 10 }), { n: 64 });
+  const mean = (r) => r.img.reduce((a, b) => a + b, 0) / r.img.length;
+  assert.ok(mean(bad) > 5 * mean(ok), '暗场失效背景变亮');
+});
+test('成像：仿真图像可复算（同配置同种子逐像素一致），离焦与拖影让图像变糊', () => {
+  const c = imcfg('imx250', 'ob10', 'darkring');
+  const a = IM.renderWindow(c, { n: 96 }), b = IM.renderWindow(c, { n: 96 });
+  assert.deepEqual(Array.from(a.img), Array.from(b.img));
+  const peak = (r) => Math.max(...r.img);
+  assert.ok(peak(IM.renderWindow({ ...c, defocusUm: 40 }, { n: 96, cx: 20, cy: -110 })) < peak(IM.renderWindow(c, { n: 96, cx: 20, cy: -110 })));
+  assert.ok(IM.metrics({ ...c, speed: 20 }).blurPx > 1);
 });
 
 console.log(`\n${passed} 项通过`);

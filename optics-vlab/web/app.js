@@ -1,13 +1,16 @@
-// 实验外壳：步骤导航、评分、事件留痕、AI 带教。各幕的具体交互在 act1/act2/act3.js。
+// 实验外壳：步骤导航、评分、事件留痕、AI 问答。各幕的具体交互在 act1/act2/act3.js。
 
 import { STEPS, ACTS, scoreAll } from './core/steps.js';
 import * as api from './api.js';
 import * as act1 from './act1.js';
 import * as act2 from './act2.js';
 import * as act3 from './act3.js';
+import { mountChat } from './ai-chat.js';
 
 const $ = (id) => document.getElementById(id);
 const ACT_MODULES = [act1, act2, act3];
+// 这些步骤与相机、镜头、光源选型直接相关，任务说明里给出成像选型台入口
+const IMAGING_STEPS = new Set([5, 6, 12, 13, 14, 15, 16, 22, 23]);
 const STORE_KEY = 'optics-vlab:v1';
 
 const state = {
@@ -34,10 +37,10 @@ function renderNav() {
     const h = document.createElement('h4'); h.textContent = a.name; nav.appendChild(h);
     for (const s of STEPS.filter((x) => x.act === ai)) {
       const d = document.createElement('div');
-      const unlocked = s.id <= maxUnlocked();
-      d.className = 'step-item' + (s.id === state.cur ? ' cur' : '') + (state.done.has(s.id) ? ' done' : '') + (unlocked ? '' : ' locked');
+      // 任何一步都可以直接进入：学生从哪里开始、跳着做都行；成绩只按每步实际完成的操作计算
+      d.className = 'step-item' + (s.id === state.cur ? ' cur' : '') + (state.done.has(s.id) ? ' done' : '');
       d.innerHTML = `<span class="n">${state.done.has(s.id) ? '✓' : s.id}</span><span class="t">${s.title}</span>`;
-      if (unlocked) d.onclick = () => go(s.id);
+      d.onclick = () => go(s.id);
       nav.appendChild(d);
     }
   });
@@ -50,9 +53,6 @@ function renderNav() {
   }).join('');
   updateScore();
 }
-// ?demo=1：教师演示模式，全部步骤可直接跳转（成绩仍只按操作记录计算）
-const DEMO = new URLSearchParams(location.search).get('demo') === '1';
-const maxUnlocked = () => { if (DEMO) return 26; let m = 1; while (state.done.has(m) && m < 26) m++; return m; };
 
 function updateScore() {
   const sc = scoreAll(state.rec);
@@ -64,13 +64,21 @@ function updateScore() {
 
 // ---------- 交给各幕的上下文 ----------
 let onNext = null, onLeave = null;
+// 本步是否已完成（各幕通过 ctx.ready 报告）。不再拦着学生往下走，只如实提示还差什么
+let stepOk = false;
+function showStatus(ok, msg) {
+  stepOk = ok;
+  const el = $('stepStatus');
+  el.className = 'step-status ' + (ok ? 'ok' : 'todo');
+  el.textContent = ok ? '✓ 本步操作已完成' : `本步还没做完${msg ? '：' + msg : ''}。可以先往后做，回头再补，未完成的部分不计分。`;
+}
 const ctx = {
   state,
   $,
   rec: () => state.rec,
   save(patch) { Object.assign(state.rec, patch); persist(); updateScore(); },
   log(type, payload = {}) { api.logEvent(state.sid, type, { step: state.cur, ...payload }); },
-  ready(ok, msg = '') { const b = $('btnNext'); b.disabled = !ok; b.title = msg; },
+  ready(ok, msg = '') { showStatus(!!ok, msg); },
   onNext(fn) { onNext = fn; },
   onLeave(fn) { onLeave = fn; },
   controls(html) { $('controls').innerHTML = html; return $('controls'); },
@@ -107,11 +115,13 @@ async function go(id) {
   onNext = null; onLeave = null;
   state.cur = id; persist();
   const s = STEPS.find((x) => x.id === id);
-  $('task').innerHTML = `<div class="crumb">${ACTS[s.act].name} · ${ACTS[s.act].sub}</div><h3>第 ${s.id} 步　${s.title}</h3><p>${s.task}</p>`;
+  $('task').innerHTML = `<div class="crumb">${ACTS[s.act].name} · ${ACTS[s.act].sub}</div><h3>第 ${s.id} 步　${s.title}</h3><p>${s.task}</p>${IMAGING_STEPS.has(s.id) ? '<p class="lab-link"><a href="imaging.html" target="_blank" rel="noopener">🔬 打开成像选型台：换相机、镜头（NA、倍率、焦距）、光源，直观对比成像效果 ↗</a></p>' : ''}`;
   $('controls').innerHTML = '<p class="muted">加载中…</p>';
-  ctx.ready(false);
+  showStatus(false, '');
   renderNav();
-  renderTutor();
+  $('btnPrev').disabled = id <= 1;
+  $('btnNext').textContent = id >= 26 ? '完成实验' : '下一步 →';
+  chat?.onContextChange();
   try {
     await ACT_MODULES[s.act].mount(id, ctx);
   } catch (e) {
@@ -125,58 +135,51 @@ async function next() {
   const id = state.cur;
   const btn = $('btnNext');
   btn.disabled = true;
-  try { if (onNext) await onNext(); } catch (e) { toast(e.message || String(e)); btn.disabled = false; return; }
-  state.done.add(id);
-  const sc = scoreAll(state.rec);
-  ctx.log('step_done', { id, score: sc.per.find((p) => p.id === id).score, rec: state.rec[`s${id}`] || null });
+  if (stepOk) {
+    try { if (onNext) await onNext(); } catch (e) { toast(e.message || String(e)); }
+    state.done.add(id);
+    const sc = scoreAll(state.rec);
+    ctx.log('step_done', { id, score: sc.per.find((p) => p.id === id).score, rec: state.rec[`s${id}`] || null });
+  } else {
+    ctx.log('step_skip', { id });
+  }
+  btn.disabled = false;
   persist();
-  if (id < 26) go(id + 1); else { renderNav(); toast('全部步骤完成。感谢参与！'); }
+  if (id < 26) go(id + 1);
+  else {
+    renderNav();
+    const left = STEPS.filter((x) => !state.done.has(x.id)).map((x) => x.id);
+    toast(left.length ? `已到最后一步。还有 ${left.length} 步未完成（${left.slice(0, 8).join('、')}${left.length > 8 ? '…' : ''}），可从左侧直接进入补做。` : '全部步骤完成。感谢参与！', 5000);
+  }
 }
 
-// ---------- AI 带教 ----------
-function renderTutor() {
+// ---------- AI 问答 ----------
+let chat = null;
+function stepContext() {
   const s = STEPS.find((x) => x.id === state.cur);
-  const lv = state.hints[s.id] || 0;
-  const log = $('tutorLog');
-  log.innerHTML = '';
-  for (let i = 0; i < lv; i++) addMsg(s.hints[i], false, i + 1);
-  if (!lv) addMsg(`这一步要做的是：${s.title}。先自己试一试，卡住了再点“我卡住了”。我只追问和提示，不替你给答案。`, false);
-  $('btnHint').disabled = lv >= 3;
-  $('btnHint').textContent = lv >= 3 ? '提示已用完' : `我卡住了（${lv}/3）`;
+  const r = state.rec[`s${s.id}`];
+  return { page: 'main', step: s.id, title: s.title, task: s.task, extra: r ? JSON.stringify(r).slice(0, 600) : '' };
 }
-function addMsg(text, me = false, level = 0) {
-  const d = document.createElement('div');
-  d.className = 'msg' + (me ? ' me' : '');
-  d.innerHTML = (level ? `<div class="lv">${['', '追问', '提示', '示例'][level]}</div>` : '') + escapeHtml(text);
-  $('tutorLog').appendChild(d);
-  $('tutorLog').scrollTop = 1e6;
-}
-const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-$('btnHint').onclick = () => {
-  const s = STEPS.find((x) => x.id === state.cur);
-  const lv = Math.min(3, (state.hints[s.id] || 0) + 1);
-  state.hints[s.id] = lv; persist();
-  // 降级留痕：提示依赖度是诊断指标，不扣分、不排名
-  ctx.log('hint', { id: s.id, level: lv });
-  renderTutor();
-};
-
-$('tutorForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const q = $('tutorInput').value.trim();
-  if (!q) return;
-  $('tutorInput').value = '';
-  addMsg(q, true);
-  const s = STEPS.find((x) => x.id === state.cur);
-  const lv = state.hints[s.id] || 0;
-  ctx.log('ask', { id: s.id, q });
-  const r = await api.askTutor({ sid: state.sid, step: s.id, title: s.title, task: s.task, question: q, level: lv, hints: s.hints, record: state.rec[`s${s.id}`] || null });
-  if (r && r.answer) { addMsg(r.answer); $('tutorMode').textContent = r.mode === 'llm' ? '大模型' : '离线'; }
-  else addMsg(s.hints[Math.min(2, lv)] ? `我先不直接回答，你想想：${s.hints[Math.min(2, lv)]}` : '先回到任务说明，看看缺了哪一步。');
-};
-
+$('btnPrev').onclick = () => { if (state.cur > 1) go(state.cur - 1); };
 $('btnNext').onclick = () => next();
+
+// ---------- 带宽自检：读取 3D 引擎文件的前 256 KB 估算下行带宽（不缓存，读够即停） ----------
+async function bandwidthCheck() {
+  const LIMIT = 256 * 1024;
+  try {
+    const t0 = performance.now();
+    const r = await fetch(`./vendor/three.module.min.js?bw=${Date.now()}`, { cache: 'no-store' });
+    const reader = r.body.getReader();
+    let got = 0;
+    while (got < LIMIT) { const { done, value } = await reader.read(); if (done) break; got += value.length; }
+    reader.cancel().catch(() => {});
+    const sec = (performance.now() - t0) / 1000;
+    const mbps = (got * 8) / 1e6 / Math.max(sec, 0.001);
+    const verdict = mbps >= 2 ? '良好' : mbps >= 1 ? '可用，加载会稍慢' : '偏慢，建议更换网络（至少 1 Mbps）';
+    return { mbps, text: `网络约 ${mbps >= 100 ? '100+' : mbps.toFixed(1)} Mbps：${verdict}` };
+  } catch { return null; }
+}
 
 // ---------- 启动 ----------
 async function boot() {
@@ -189,7 +192,8 @@ async function boot() {
       <li><b>判</b>：亲手训练 AI 区分真缺陷与灰尘，再规定它"判不了就交给人"；</li>
       <li><b>签</b>：应对产线漂移，按第三方口径盲测验收，为结论签名。</li>
     </ol>
-    <p class="muted">所有数值、判级与成绩由确定性程序计算；AI 带教只追问与提示。建议使用 Chrome / Edge 桌面浏览器。</p>
+    <p class="muted">可以从任意一步开始，左侧步骤栏随时跳转；右下角 AI 问答随时讲解原理、画示意图与动画、推荐学习资源。顶栏“成像选型台”可自由组合相机、镜头、光源并对比成像效果。</p>
+    <p class="muted">所有数值、判级与成绩由确定性程序计算，AI 只负责讲解。建议使用 Chrome / Edge 桌面浏览器。</p>
     <div class="row" style="margin-top:12px"><span class="muted" id="bootMsg">正在连接…</span><button class="btn primary" id="bootGo" disabled style="margin-left:auto">进入实验</button></div></div>`;
   document.body.appendChild(ov);
   let sess = await api.startSession();
@@ -201,9 +205,15 @@ async function boot() {
   state.sid = sess.sid; state.user = sess.user;
   $('who').textContent = sess.user?.name || '访客';
   $('bootMsg').textContent = sess.offline ? '离线模式（成绩保存在本机）' : '已连接';
+  bandwidthCheck().then((bw) => {
+    if (!bw) return;
+    $('bootMsg').textContent += ' · ' + bw.text;
+    api.logEvent(state.sid, 'bandwidth', { mbps: +bw.mbps.toFixed(2) });
+  });
   restore(state.sid);
+  chat = mountChat($('tutor'), { getSid: () => state.sid, getContext: stepContext, log: (t, p) => ctx.log(t, p) });
   $('bootGo').disabled = false;
-  $('bootGo').onclick = () => { ov.remove(); const q = +new URLSearchParams(location.search).get('step'); go(DEMO && q >= 1 && q <= 26 ? q : state.cur); };
+  $('bootGo').onclick = () => { ov.remove(); const q = +new URLSearchParams(location.search).get('step'); go(q >= 1 && q <= 26 ? q : state.cur); };
   window.__vlab = { go, state };
 }
 

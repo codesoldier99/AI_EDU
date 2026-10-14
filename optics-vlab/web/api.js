@@ -1,6 +1,7 @@
 // 与后端的全部通信。后端不可用时实验照常进行（离线模式），事件暂存在本地、恢复后补传。
 
-const BASE = (window.VLAB_API_BASE || '') + '/api';
+// 相对路径：部署在子路径（如 /vlab/）下也能找到自己的后端，而不会打到同域的其他系统
+const BASE = (window.VLAB_API_BASE || '.') + '/api';
 const pending = [];
 let online = true;
 
@@ -46,8 +47,8 @@ async function flush() {
   finally { flushing = false; }
 }
 
-export async function askTutor(payload) {
-  try { return await post('/tutor', payload, 25000); } catch { return null; }
+export async function askAI(payload) {
+  try { return await post('/ai', payload, 150000); } catch { return null; }
 }
 
 export async function submitReport(payload) {

@@ -11,14 +11,23 @@
 | 判（11–21） | 上料、扫描、触发、分割 → 标注真/伪缺陷 → 训练甄别模型 → 弃权—代价曲线 → 人工复核签名 | 被审视的同事：学生训练它，再规定它"判不了就交人" |
 | 签（22–26） | 工况漂移诊断处置 → 盲测验收（Clopper–Pearson 下限）→ 上岗判定 → 报告回传 | 被验收的对象 |
 
-**铁律**：所有数值、判级、成绩由确定性代码计算；大模型只追问和提示（服务端过滤泄露答案的回复）。
+**铁律**：所有数值、判级、成绩由确定性代码计算；大模型只负责讲解（问答、示意图、动画、学习资源），说什么都不进成绩。
+
+## 光学工作台（开放实验）
+
+`/bench.html`：亲手搭光路——拖动零件、实时光线追迹、探测器读数。三个挑战（测未知透镜焦距 /
+搭 3 倍扩束器 / 亲手搭出"颜色即位置"）+ 自由搭建；场景可导出、导入、链接分享。
+`?mode=focal|expander|confocal|sandbox` 可直接链接到某个挑战。与主实验共用 `web/core/optics.js` 的玻璃色散。
+新增零件 = 在 `web/core/bench.js` 的 `TYPES` / `PARTS` 注册一项并补解析解测试，追迹主循环不改。
+
+长期规划见 [`docs/十年蓝图.md`](docs/十年蓝图.md)。
 
 ## 运行
 
 ```bash
 cp config.example.json config.json     # 按需填写大模型与实验空间配置
 python3 server/app.py --config config.json
-# 打开 http://localhost:8910        学生模式（逐步解锁）
+# 打开 http://localhost:8910        学生模式（任意一步可直接进入）
 #      http://localhost:8910/?demo=1 教师演示模式（全部步骤可跳转）
 ```
 
@@ -27,7 +36,7 @@ python3 server/app.py --config config.json
 ## 测试
 
 ```bash
-make test        # 28 项计算内核单测 + 8 项后端单测
+make test        # 42 项计算内核单测（含光学工作台解析解、成像选型台）+ 9 项后端单测
 make e2e         # 端到端：浏览器里像学生一样走完 26 步（需 playwright + Chromium）
 ```
 
@@ -66,6 +75,6 @@ web/
   scene3d.js   第一幕 3D 渲染壳（逐波长 Snell 追迹、按共聚焦轴向响应点亮焦面锥）
   act1/2/3.js  三幕交互
   app.js       外壳：导航、评分、事件留痕、AI 带教
-server/        app.py 路由与静态 · store.py 只追加事件流 · tutor.py 带教代理 · ilabx.py 平台适配
+server/        app.py 路由与静态 · store.py 只追加事件流 · tutor.py AI 问答代理 · kb.py 离线知识库 · ilabx.py 平台适配
 tests/         core.test.mjs · test_server.py · e2e.py
 ```
