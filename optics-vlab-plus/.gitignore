@@ -1,0 +1,6 @@
+var/
+config.json
+__pycache__/
+*.pyc
+node_modules/
+VERSION

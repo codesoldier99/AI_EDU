@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成像选型台 · 相机 × 镜头 × 光源 · 精密光学元件虚拟仿真实验</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="imaging.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <b>成像选型台 · 相机 × 镜头 × 光源</b>
+        <small>换一个参数，图像和指标立刻重算；“固定为 B” 后再改，左右对比看区别。所有数值由确定性程序计算，AI 只负责讲解。</small>
+      </div>
+      <a class="bench-link" href="index.html" style="margin-left:auto">← 回到主实验</a>
+      <a class="bench-link" href="bench.html" target="_blank" rel="noopener">光学工作台 ↗</a>
+    </header>
+    <main class="lab">
+      <aside class="cfg" id="cfg"></aside>
+      <section class="views">
+        <div class="viewbar">
+          <div class="seg" id="sample"></div>
+          <div class="seg" id="scale"></div>
+          <label class="muted chk"><input type="checkbox" id="satRed" checked> 饱和像素标红</label>
+        </div>
+        <div class="pair">
+          <figure class="shot"><figcaption><b>A · 当前配置</b> <span id="capA" class="muted"></span></figcaption><canvas id="cvA" width="480" height="480"></canvas><div class="scalebar" id="sbA"></div></figure>
+          <figure class="shot" id="figB"><figcaption><b>B · 对比配置</b> <span id="capB" class="muted">点左侧“固定为 B”</span></figcaption><canvas id="cvB" width="480" height="480"></canvas><div class="scalebar" id="sbB"></div></figure>
+          <figure class="shot mini"><figcaption><b>视场</b> <span class="muted">在 Φ2.6 mm 工件上</span></figcaption><canvas id="cvFov" width="220" height="220"></canvas><div class="muted" id="fovTxt"></div></figure>
+        </div>
+        <div class="card verdict" id="verdict"></div>
+        <div class="card"><h4>指标对比</h4><table class="list cmp" id="cmp"></table></div>
+      </section>
+      <aside class="side"><div id="tutor"></div></aside>
+    </main>
+  </div>
+  <script type="module" src="lab-imaging.js"></script>
+</body>
+</html>

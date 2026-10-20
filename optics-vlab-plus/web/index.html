@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面向人工智能产业链的精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验</title>
+  <meta name="description" content="福建理工大学 · 人工智能+虚拟仿真实验：测 → 判 → 签 → 用。色散共聚焦三维测量、浏览器内深度学习瑕疵甄别、可信弃权验收，以及算力中心光模块、自动驾驶激光雷达、星间激光通信三大应用案例。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="home.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="logo" href="./" data-sfx="click">
+      <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="#0a0e17" stroke="#5eead4" stroke-opacity=".5"/><path d="M8 8l8 16 8-16" fill="none" stroke="#5eead4" stroke-width="2.4"/></svg>
+      <span><b>OPTICS·VLAB</b><small>福建理工大学 · 人工智能与交通工程学院</small></span>
+    </a>
+    <nav class="links">
+      <a href="#acts" data-hover-sfx>实验结构</a>
+      <a href="#cases" data-hover-sfx>应用案例</a>
+      <a href="#ai" data-hover-sfx>AI 能力</a>
+      <a href="imaging.html" data-hover-sfx>成像选型台</a>
+      <a href="bench.html" data-hover-sfx>光学工作台</a>
+    </nav>
+    <span id="muteSlot"></span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="dot"></span>教育部 · “人工智能+”虚拟仿真实验教学项目 · 未来制造</p>
+        <h1 class="title">
+          <span class="l0">面向人工智能产业链的</span>
+          <span class="l1" data-text="精密光学元件">精密光学元件</span>
+          <span class="l2">表面瑕疵智能检测<br>与三维形貌测量</span>
+        </h1>
+        <p class="sub">从一片 Φ2.6 mm 的楔角片出发：用光的颜色测量高度，在浏览器里亲手训练深度学习模型，按第三方口径签发放行，最后看到它在<b>算力中心</b>、<b>自动驾驶</b>和<b>星间激光通信</b>中起什么作用。</p>
+        <div class="cta">
+          <a class="btn-glow" id="go" href="lab.html" data-sfx="whoosh"><span>进入实验</span><i>→</i></a>
+          <a class="btn-line" href="cases.html" data-sfx="whoosh">应用案例 · 第四幕</a>
+        </div>
+        <div class="stats" id="stats">
+          <div><b data-to="26">0</b><small>交互步骤</small></div>
+          <div><b data-to="4">0</b><small>幕：测 · 判 · 签 · 用</small></div>
+          <div><b data-to="3">0</b><small>产业应用场景</small></div>
+          <div><b data-to="144">0</b><small>孔托盘暗场扫描</small></div>
+        </div>
+      </div>
+      <div class="hero-hint">拖动鼠标转动视角 · 点击棱镜发射一束光</div>
+    </section>
+
+    <section class="section" id="acts">
+      <header class="sec-h"><span class="idx">01</span><h2>四幕实验，一个闭环</h2><p>测得准 → 判得对 → 签得住 → 用得上。前三幕计入 26 步成绩；第四幕把同一片元件放进真实产业场景。</p></header>
+      <div class="cards">
+        <a class="card card-link" href="lab.html?step=1" data-hover-sfx data-sfx="whoosh">
+          <div class="num">I</div><div class="glyph g1"></div>
+          <h3>测 · 三维形貌测量</h3>
+          <p>棱镜色散 → 色散共聚焦，“颜色即高度”。和 AI 主动学习一起，用最少的测量点完成 λ–z 标定。</p>
+          <div class="tags"><span>Sellmeier 色散</span><span>共聚焦轴向响应</span><span>高斯过程</span><span>10 步</span></div>
+        </a>
+        <a class="card card-link" href="lab.html?step=11" data-hover-sfx data-sfx="whoosh">
+          <div class="num">II</div><div class="glyph g2"></div>
+          <h3>判 · 瑕疵智能检测</h3>
+          <p>144 孔托盘暗场扫描、分割、标注。在浏览器里用 WebGL 训练卷积网络，再规定 AI “判不了就交给人”。</p>
+          <div class="tags"><span>暗场成像</span><span>CNN · WebGL</span><span>可信弃权</span><span>11 步</span></div>
+        </a>
+        <a class="card card-link" href="lab.html?step=22" data-hover-sfx data-sfx="whoosh">
+          <div class="num">III</div><div class="glyph g3"></div>
+          <h3>签 · 验收与签发</h3>
+          <p>故障导演注入产线漂移；按第三方口径盲测，用 Clopper–Pearson 下限判定能否上岗，为结论签名。</p>
+          <div class="tags"><span>工况漂移</span><span>盲测</span><span>置信下限</span><span>5 步</span></div>
+        </a>
+        <a class="card card-link hot" href="cases.html" data-hover-sfx data-sfx="whoosh">
+          <div class="num">IV</div><div class="glyph g4"></div>
+          <h3>用 · 产业应用案例</h3>
+          <p>同一片楔角片放进三个场景：光模块耦合与端面判定、激光雷达双楔扫描、星间激光链路对准。</p>
+          <div class="tags"><span>算力中心</span><span>自动驾驶</span><span>空间光通信</span><span>拓展</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="cases">
+      <header class="sec-h"><span class="idx">02</span><h2>一片楔角片，三个国家战略场景</h2><p>表面质量是共同的瓶颈，AI 质检是共同的解法。每个案例都有可以动手的实验，数值全部由确定性物理模型给出。</p></header>
+      <div class="case-row">
+        <a class="case card-link" href="cases.html#dc" data-hover-sfx data-sfx="whoosh">
+          <div class="case-art dc"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="case-body"><small>AI COMPUTE · 800G</small><h3>AI 算力中心 · 光模块</h3>
+            <p>六轴主动耦合对准：盲扫、爬山、AI 搜索谁更快？光纤端面按 IEC 61300-3-35 分区判定，瑕疵如何让 PAM4 眼图闭合。</p></div>
+        </a>
+        <a class="case card-link" href="cases.html#car" data-hover-sfx data-sfx="whoosh">
+          <div class="case-art car"><i></i><i></i><i></i></div>
+          <div class="case-body"><small>AUTONOMOUS DRIVING · LiDAR</small><h3>自动驾驶 · 激光雷达</h3>
+            <p>两片旋转楔形棱镜扫出花瓣轨迹（Risley 棱镜）。调楔角、折射率、转速比，看点云覆盖；视窗划痕会造出“幽灵点”。</p></div>
+        </a>
+        <a class="case card-link" href="cases.html#sat" data-hover-sfx data-sfx="whoosh">
+          <div class="case-art sat"><i></i><i></i><i></i><i></i></div>
+          <div class="case-body"><small>SPACE LASER COMM · LEO</small><h3>空间光通信 · 星间链路</h3>
+            <p>低轨星座之间用几微弧度的光束通信。超前瞄准角、平台抖动、口径与功率的权衡；AI 预测抖动，链路中断能少多少？</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="ai">
+      <header class="sec-h"><span class="idx">03</span><h2>AI 在哪里，以及 AI 不在哪里</h2><p>任何数值、判级、成绩都由确定性代码给出；AI 负责学习、推荐与讲解，并且必须能说“我判不了”。</p></header>
+      <div class="ai-grid">
+        <div class="ai-cell" data-hover-sfx><b>浏览器内深度学习</b><p>TensorFlow.js · WebGL 加速，在学生自己的显卡上训练卷积网络；服务器零算力成本。不支持时自动降级到 CPU。</p></div>
+        <div class="ai-cell" data-hover-sfx><b>物理先验 × 多模态</b><p>第一幕测出的表面高度作为第二输入通道：灰尘浮在表面之上，麻点凹在表面之下。</p></div>
+        <div class="ai-cell" data-hover-sfx><b>可信弃权</b><p>置信度、集成分歧、物理残差、临界尺寸四判据，判不了的交给人复核并签名。</p></div>
+        <div class="ai-cell" data-hover-sfx><b>主动学习</b><p>高斯过程推荐方差最大的标定点，用最少的测量换最小的不确定度。</p></div>
+        <div class="ai-cell" data-hover-sfx><b>AI 问答助手</b><p>随时讲解本步原理、生成示意图与动画、推荐学习资源；离线也能用内置知识库。</p></div>
+        <div class="ai-cell" data-hover-sfx><b>过程评价与画像</b><p>26 步确定性评分，生成知识、能力、素养三维画像，成绩可复算、可审计。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>福建理工大学 · 人工智能与交通工程学院</span>
+    <span>产业场景：福建福特科光电 楔角片产线</span>
+    <span>建议使用 Chrome / Edge 桌面浏览器</span>
+  </footer>
+
+  <noscript>本实验需要启用 JavaScript 并支持 WebGL 2.0 的浏览器。</noscript>
+  <script type="module" src="home.js"></script>
+</body>
+</html>

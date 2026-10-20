@@ -1,0 +1,65 @@
+/* 第四幕 · 应用案例页 */
+.case-tabs { display: flex; gap: 6px; margin-left: auto; }
+.case-tabs button { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink-2); cursor: pointer; font-size: 13px; transition: all .25s; }
+.case-tabs button i { font-style: normal; color: var(--accent); }
+.case-tabs button:hover { color: var(--ink); border-color: rgba(94,234,212,.4); }
+.case-tabs button.on { color: #031a17; background: linear-gradient(100deg, var(--accent), var(--accent-2)); border-color: transparent; box-shadow: 0 6px 22px -8px rgba(56,189,248,.9); }
+.case-tabs button.on i { color: #031a17; }
+
+.side { padding: 14px 14px 20px !important; }
+#side h3 { margin: 4px 0 2px; font-size: 18px; color: var(--accent); text-shadow: 0 0 14px rgba(94,234,212,.4); }
+#side .en { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: .12em; }
+#side h4 { margin: 16px 0 6px !important; color: #c4b5fd !important; font-size: 12px; letter-spacing: .08em; }
+#side p, #side li { font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+#side ul { padding-left: 18px; margin: 4px 0; }
+#side .wedge { margin: 10px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(94,234,212,.35); background: linear-gradient(160deg, rgba(94,234,212,.08), rgba(56,189,248,.03)); }
+#side .wedge b { color: var(--accent); }
+#side .q { border-color: rgba(167,139,250,.4); font-size: 13px; }
+#side .facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+#side .facts span { color: var(--ink-3); } #side .facts b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+
+.modes { padding: 0 16px 6px; }
+.modes button { flex: 1 1 auto; }
+#panel #task { padding-bottom: 8px; }
+#panel #controls { flex: 1 1 auto; }
+#panel #tutor { height: 34%; }
+
+.readout { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.readout .ro { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(8,14,26,.7); }
+.readout .ro small { display: block; font-size: 11px; color: var(--ink-3); }
+.readout .ro b { font-family: var(--mono); font-size: 17px; }
+.readout .ro.good b { color: var(--good); } .readout .ro.bad b { color: var(--bad); } .readout .ro.warn b { color: var(--warn); }
+.verdict { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; border: 1px solid var(--line); }
+.verdict.pass { border-color: rgba(74,222,128,.5); background: rgba(74,222,128,.08); color: #bbf7d0; }
+.verdict.fail { border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.08); color: #fecaca; }
+.verdict.clean { border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.08); color: #fde68a; }
+.choice { display: flex; gap: 6px; margin-top: 8px; }
+.choice button { flex: 1; }
+
+/* 浮动仪器窗：二维图表、端面图、眼图、扫描图 */
+.inst-win { position: absolute; right: 30px; bottom: 16px; width: min(480px, 46%); height: 300px; z-index: 5; display: none; flex-direction: column;
+  background: rgba(6,10,20,.86); border: 1px solid rgba(94,234,212,.3); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 20px 50px -20px rgba(0,0,0,.8), 0 0 30px -12px rgba(94,234,212,.4); transition: width .3s, height .3s; overflow: hidden; }
+.inst-win.on { display: flex; }
+.inst-win.big { width: min(900px, calc(100% - 60px)); height: min(560px, calc(100% - 80px)); }
+.inst-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px 6px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.inst-head b { color: var(--accent); }
+.inst-head button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--ink-2); border-radius: 6px; cursor: pointer; padding: 1px 7px; }
+.inst-win canvas { flex: 1; width: 100%; min-height: 0; display: block; cursor: crosshair; }
+
+.loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; z-index: 7; background: rgba(4,6,12,.75); color: var(--ink-2); font-size: 13px; transition: opacity .4s; }
+.loading.off { opacity: 0; pointer-events: none; }
+.loading .ring { width: 54px; height: 54px; border-radius: 50%; border: 2px solid rgba(94,234,212,.15); border-top-color: var(--accent); animation: spin 0.9s linear infinite; box-shadow: 0 0 24px -6px var(--accent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 三维标签 */
+.tag3d { position: absolute; z-index: 4; pointer-events: none; transform: translate(-50%, -120%); font-size: 12px; white-space: nowrap; padding: 3px 8px; border-radius: 6px;
+  background: rgba(6,10,20,.82); border: 1px solid rgba(94,234,212,.45); color: var(--ink); box-shadow: 0 0 14px -4px rgba(94,234,212,.6); }
+.tag3d.hot { border-color: #f0abfc; color: #fae8ff; box-shadow: 0 0 18px -2px rgba(240,171,252,.8); }
+.tag3d::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: linear-gradient(rgba(94,234,212,.6), transparent); }
+
+@media (max-width: 1100px) {
+  .case-tabs { margin-left: 0; order: 3; flex: 1 1 100%; }
+  .case-tabs button { flex: 1; justify-content: center; padding: 6px 8px; }
+  .inst-win { right: 12px; left: 12px; width: auto; height: 220px; }
+  #panel #tutor { height: 60vh; }
+}

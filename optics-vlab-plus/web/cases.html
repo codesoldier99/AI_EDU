@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第四幕 · 产业应用案例 — 精密光学元件虚拟仿真实验</title>
+  <meta name="description" content="同一片楔角片在 AI 算力中心光模块、自动驾驶激光雷达、低轨星座星间激光通信中的作用：可动手的三维仿真实验。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab-plus.css">
+  <link rel="stylesheet" href="cases.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="home-link" href="./" title="返回首页" data-sfx="whoosh"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="7" fill="#0a0e17" stroke="#5eead4" stroke-opacity=".5"/><path d="M8 8l8 16 8-16" fill="none" stroke="#5eead4" stroke-width="2.4"/></svg></a>
+      <div class="brand">
+        <b>第四幕 · 用 —— 一片楔角片的产业旅程</b>
+        <small>拓展实验，不计入 26 步成绩 · 全部数值由确定性物理模型计算</small>
+      </div>
+      <nav class="case-tabs" id="tabs">
+        <button data-case="dc" data-sfx="whoosh"><i>▣</i>AI 算力中心</button>
+        <button data-case="car" data-sfx="whoosh"><i>◈</i>自动驾驶</button>
+        <button data-case="sat" data-sfx="whoosh"><i>✦</i>空间光通信</button>
+      </nav>
+      <a class="bench-link" id="backLab" href="lab.html" data-sfx="whoosh">← 回到实验</a>
+      <span id="muteSlot"></span>
+    </header>
+    <main class="work" id="work">
+      <nav id="steps" class="side" aria-label="案例说明"><div id="side"></div></nav>
+      <section id="stage">
+        <div id="view3d"></div>
+        <div class="hud" id="hud"></div>
+        <div class="inst-win" id="instWin">
+          <div class="inst-head"><b id="instTitle">仪器</b><span class="muted" id="instSub"></span><button type="button" id="instBig" title="放大 / 还原" data-sfx="toggle">⤢</button></div>
+          <canvas id="instCanvas"></canvas>
+        </div>
+        <div class="loading" id="loading"><div class="ring"></div><span>正在构建三维场景…</span></div>
+        <button class="edge-toggle left" id="tglL" type="button" title="收起 / 展开说明栏（快捷键 [ ）" data-sfx="none">‹</button>
+        <button class="edge-toggle right" id="tglR" type="button" title="收起 / 展开操作面板（快捷键 ] ）" data-sfx="none">›</button>
+        <button class="focus-toggle" id="tglF" type="button" title="专注模式：同时收起两侧（快捷键 F）" data-sfx="none">⛶ 专注</button>
+      </section>
+      <aside id="panel">
+        <div id="task"></div>
+        <div class="seg modes" id="modes"></div>
+        <div id="controls"></div>
+        <div id="tutor"></div>
+      </aside>
+    </main>
+  </div>
+  <noscript>本页需要启用 JavaScript 并支持 WebGL 2.0 的浏览器。</noscript>
+  <script type="module" src="cases.js"></script>
+</body>
+</html>

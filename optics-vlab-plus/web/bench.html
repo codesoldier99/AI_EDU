@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>光学工作台</title>
+  <meta name="description" content="亲手搭光路：测焦距、搭扩束器、搭出色散共聚焦的“颜色即位置”。实时光线追迹，判据全部确定性。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M4 16h24M16 6v20' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="bench.css">
+</head>
+<body>
+  <div class="app bench">
+    <header class="top">
+      <div class="brand">
+        <b>光学工作台 · 亲手搭光路</b>
+        <small>开放实验 · 与主实验共用同一套光学内核 · <a href="./">返回主实验（测→判→签）</a></small>
+      </div>
+      <div class="acts" id="modes"></div>
+      <span class="who" id="who"></span>
+    </header>
+    <main class="bwork">
+      <aside id="drawer">
+        <h4>零件抽屉</h4>
+        <div id="parts"></div>
+        <h4>操作</h4>
+        <div class="muted keys">
+          拖动零件 · 拖动空白处平移 · 滚轮缩放<br>
+          选中后：方向键微调 0.1 mm（Shift 1 mm）<br>
+          Q / E 旋转 1°（Shift 15°）· Delete 移除
+        </div>
+        <h4>场景</h4>
+        <div class="row">
+          <button class="btn" id="btnReset">重置</button>
+          <button class="btn" id="btnShare">复制分享链接</button>
+          <button class="btn" id="btnExport">导出</button>
+          <label class="btn" for="fileImport">导入</label>
+          <input type="file" id="fileImport" accept="application/json,.json" hidden>
+        </div>
+      </aside>
+      <section id="table">
+        <canvas id="cv"></canvas>
+        <div class="readout" id="readout"></div>
+      </section>
+      <aside id="side">
+        <div id="taskBox"></div>
+        <div id="propBox"></div>
+      </aside>
+    </main>
+  </div>
+  <div id="toast" role="status"></div>
+  <noscript>光学工作台需要启用 JavaScript。</noscript>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

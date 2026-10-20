@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>面向人工智能产业链的精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验</title>
+  <meta name="description" content="福建理工大学 · 人工智能+虚拟仿真实验：色散共聚焦三维测量、AI 瑕疵甄别与可信弃权、第三方口径验收。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e17'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%235eead4' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="lab-plus.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="home-link" href="./" title="返回首页" data-sfx="whoosh"><svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="7" fill="#0a0e17" stroke="#5eead4" stroke-opacity=".5"/><path d="M8 8l8 16 8-16" fill="none" stroke="#5eead4" stroke-width="2.4"/></svg></a>
+      <div class="brand">
+        <b>面向人工智能产业链的精密光学元件表面瑕疵智能检测与三维形貌测量虚拟仿真实验</b>
+        <small>福建理工大学 · 人工智能与交通工程学院 · 产业场景：福建福特科光电 楔角片产线</small>
+      </div>
+      <div class="acts" id="acts"></div>
+      <a class="bench-link case-link" href="cases.html" title="第四幕 · 用：算力中心 / 自动驾驶 / 星间激光通信">第四幕 · 应用案例 ↗</a>
+      <a class="bench-link" href="imaging.html" target="_blank" rel="noopener" title="相机 × 镜头 × 光源：换参数、看图像、对比 A/B">成像选型台 ↗</a>
+      <a class="bench-link" href="bench.html" target="_blank" rel="noopener" title="开放实验：亲手搭光路（测焦距、扩束器、颜色即位置）">光学工作台 ↗</a>
+      <span class="score-pill" id="score">0 / 100</span>
+      <span class="who" id="who"></span>
+      <span id="muteSlot"></span>
+    </header>
+    <main class="work" id="work">
+      <nav id="steps" aria-label="实验步骤"></nav>
+      <section id="stage">
+        <button class="edge-toggle left" id="tglL" type="button" title="收起 / 展开步骤栏（快捷键 [ ）" data-sfx="none">‹</button>
+        <button class="edge-toggle right" id="tglR" type="button" title="收起 / 展开操作面板（快捷键 ] ）" data-sfx="none">›</button>
+        <button class="focus-toggle" id="tglF" type="button" title="专注模式：同时收起两侧（快捷键 F）" data-sfx="none">⛶ 专注</button>
+        <div id="view3d"></div>
+        <div id="view2d"></div>
+        <div class="hud" id="hud"></div>
+        <div id="inst"><canvas id="instCanvas"></canvas></div>
+      </section>
+      <aside id="panel">
+        <div id="task"></div>
+        <div id="controls"></div>
+        <div class="next"><button class="btn" id="btnPrev">← 上一步</button><span class="muted" id="stepScore"></span><button class="btn primary" id="btnNext">下一步 →</button></div>
+        <div class="step-status muted" id="stepStatus"></div>
+        <div id="tutor"></div>
+      </aside>
+    </main>
+  </div>
+  <noscript>本实验需要启用 JavaScript 并支持 WebGL 2.0 的浏览器（Chrome / Edge / Firefox / 360 极速模式）。</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
