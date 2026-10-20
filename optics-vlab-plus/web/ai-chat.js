@@ -7,6 +7,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // 极简 Markdown：先转义再替换，杜绝注入
 export function md(text) {
+  // 英文界面：内置中文文案（问候语、离线讲解）先整段查词典再排版；英文或已译文本原样通过
+  if (window.vlabT) text = window.vlabT(text);
   const lines = esc(text).split(/\n/);
   let html = '', list = null;
   const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -62,7 +64,9 @@ export function mountChat(root, opts) {
   }
 
   function renderAnswer(r, kind) {
-    let html = r.answer ? md(r.answer) : '';
+    const ans = r.mode === 'offline' && window.vlabT ? window.vlabT(r.answer || '') : r.answer;
+    // 大模型的回答按界面语言生成，不再过翻译层（避免把其中夹带的中文术语逐词替换）
+    let html = ans ? (r.mode === 'llm' ? `<div data-i18n-skip>${md(ans)}</div>` : md(ans)) : '';
     if (r.svg) {
       html += `<figure class="ai-fig"><img alt="AI 生成的${kind === 'animate' ? '动画' : '示意图'}" src="${svgUrl(r.svg)}"><figcaption>${kind === 'animate' ? '动画（自动循环播放）' : '示意图'} · 点击放大 · <a href="#" data-dl>下载 SVG</a></figcaption></figure>`;
     }
@@ -88,7 +92,8 @@ export function mountChat(root, opts) {
     if (busy) return;
     const ctx = opts.getContext();
     const label = { explain: `讲解：${ctx.title || '本步'}`, image: `画示意图${question ? '：' + question : ''}`, animate: `生成动画${question ? '：' + question : ''}`, resources: '推荐学习资源' }[kind] || question;
-    add(esc(label), 'me');
+    const me = add(esc(label), 'me');
+    if (kind === 'chat') me.setAttribute('data-i18n-skip', ''); // 学生自己打的字原样显示
     busy = true;
     root.classList.add('busy');
     const wait = add(kind === 'image' || kind === 'animate' ? '正在绘制，约需 20–60 秒…' : '思考中…', 'ai wait');

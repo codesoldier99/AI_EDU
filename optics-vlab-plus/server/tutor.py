@@ -40,6 +40,11 @@ BAD_ATTR = re.compile(r"\s(on[a-z]+|href|xlink:href)\s*=\s*(\"[^\"]*\"|'[^']*')"
 KW_RE = re.compile(r"延伸关键词[:：]\s*(.+)$", re.M)
 
 
+# 英文界面：学生可能是留学生，回答与图中文字一律用英文（专业术语可在括号里附中文）
+EN_NOTE = "\n\nIMPORTANT: The student is using the English interface (possibly an international student). Answer entirely in English; you may add the Chinese term in parentheses after a key technical term. Keep the same keyword line format as instructed above."
+EN_SVG_NOTE = "\n\nAll visible text labels in the SVG must be in English."
+
+
 def sanitize_svg(text):
     """只留一段 SVG，剥掉脚本、外链与事件属性。失败返回 None。"""
     m = SVG_RE.search(text or "")
@@ -102,7 +107,7 @@ class Tutor:
     def _chat(self, q, ctx, history, topic):
         if self.enabled:
             try:
-                msgs = [{"role": "system", "content": SYSTEM_PROMPT}]
+                msgs = [{"role": "system", "content": SYSTEM_PROMPT + (EN_NOTE if ctx.get("lang") == "en" else "")}]
                 for h in (history or [])[-6:]:
                     if h.get("role") in ("user", "assistant") and h.get("content"):
                         msgs.append({"role": h["role"], "content": str(h["content"])[:1200]})
@@ -121,7 +126,7 @@ class Tutor:
     def _draw(self, kind, q, ctx, topic):
         if self.enabled:
             try:
-                prompt = SVG_PROMPT.format(anim=ANIM_REQ if kind == "animate" else STATIC_REQ)
+                prompt = SVG_PROMPT.format(anim=ANIM_REQ if kind == "animate" else STATIC_REQ) + (EN_SVG_NOTE if ctx.get("lang") == "en" else "")
                 text = self._llm([{"role": "system", "content": prompt},
                                   {"role": "user", "content": (_ctx_text(ctx) + "\n\n要画的内容：" + q).strip()}],
                                  max_tokens=4000, temperature=0.3)

@@ -1,0 +1,19 @@
+{
+ "挑战一": "Challenge 1",
+ "挑战二": "Challenge 2",
+ "挑战三": "Challenge 3",
+ "链路": "link",
+ "{0} 张": "{0} shots",
+ "第四幕": "Act IV",
+ "规则（教学简化版）判定：A 纤芯区不允许任何划痕与缺陷；B 包层区划痕宽 ≤ 3 µm、缺陷 ≤ 5 µm 且 2–5 µm 的不超过 5 个；D 接触区缺陷 < 10 µm。": "rules (simplified for teaching): Zone A (core) allows no scratches or defects; Zone B (cladding) allows scratches ≤ 3 µm wide, defects ≤ 5 µm, and no more than 5 defects of 2–5 µm; Zone D (contact) defects < 10 µm. ",
+ "第一幕": "Act I",
+ "第二幕": "Act II",
+ "第三幕": "Act III",
+ "画示意图": "Draw a diagram",
+ "生成动画": "Animate",
+ "讲解本步": "Explain this step",
+ "学习资源": "Resources",
+ "动画演示": "animation",
+ "动画": "Animation",
+ "示意图": "Diagram"
+}

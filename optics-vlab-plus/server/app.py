@@ -119,7 +119,7 @@ class App:
         q = str(body.get("question", ""))[:800]
         c = body.get("context") or {}
         ctx = {"step": int(c.get("step") or 0) if str(c.get("step") or "0").isdigit() else 0, "title": str(c.get("title", ""))[:80],
-               "task": str(c.get("task", ""))[:600], "extra": str(c.get("extra", ""))[:1200]}
+               "task": str(c.get("task", ""))[:600], "extra": str(c.get("extra", ""))[:1200], "lang": "en" if c.get("lang") == "en" else "zh"}
         hist = [{"role": str(h.get("role")), "content": str(h.get("content", ""))[:1200]} for h in (body.get("history") or [])[-6:] if isinstance(h, dict)]
         r = self.tutor.ask(kind, q, ctx, hist)
         self.store.append_event(sid, "ai_ask", {"step": ctx["step"], "page": str(c.get("page", ""))[:20], "kind": kind, "q": q,

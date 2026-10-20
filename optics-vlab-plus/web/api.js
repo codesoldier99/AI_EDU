@@ -52,7 +52,7 @@ async function flush() {
 }
 
 export async function askAI(payload) {
-  try { return await post('/ai', payload, 150000); } catch { return null; }
+  try { return await post('/ai', { ...payload, context: { ...(payload.context || {}), lang: window.VLAB_LANG === 'en' ? 'en' : 'zh' } }, 150000); } catch { return null; }
 }
 
 export async function submitReport(payload) {
