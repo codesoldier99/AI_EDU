@@ -19,3 +19,16 @@ tests/
 *.pdf
 *.png
 node_modules/
+apps/evaluation/.venv/
+apps/evaluation/var/
+apps/evaluation/web/node_modules/
+apps/evaluation/web/dist/
+apps/evaluation/web/dist-v06/
+apps/evaluation/*.log
+apps/evaluation/.env
+apps/evaluation/.env.*
+apps/evaluation/secrets/
+apps/evaluation/web/tests/
+apps/evaluation/tests/
+**/*.pem
+**/*.key

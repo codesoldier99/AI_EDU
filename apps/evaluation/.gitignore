@@ -1,0 +1,10 @@
+.venv/
+web/node_modules/
+web/dist/
+web/dist-v06/
+web/*.tsbuildinfo
+var/
+.env
+.env.*
+secrets/
+*.log

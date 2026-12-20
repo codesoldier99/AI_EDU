@@ -1,0 +1,38 @@
+name: aiedu-evaluation-campus
+services:
+  evaluation:
+    build:
+      context: ../..
+      dockerfile: apps/evaluation/Dockerfile
+    command: ["python", "-m", "apps.evaluation.run", "--container", "--port", "8915"]
+    ports:
+      - "127.0.0.1:8918:8915"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+      - /srv/apps/evaluation/var:size=8m,uid=10001,mode=0700
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      EV_DATABASE_URL_FILE: /run/secrets/database_url
+      EV_PUBLIC_KEY_FILE: /run/secrets/issuer_public
+      EV_ISSUER: ${EV_ISSUER:?set EV_ISSUER}
+      EV_AUDIENCE: ${EV_AUDIENCE:?set EV_AUDIENCE}
+      EV_MINIO_ENDPOINT: ${EV_MINIO_ENDPOINT:?set EV_MINIO_ENDPOINT}
+      EV_MINIO_BUCKET: ${EV_MINIO_BUCKET:?set EV_MINIO_BUCKET}
+      EV_MINIO_TLS: "1"
+      EV_MINIO_USER_FILE: /run/secrets/object_user
+      EV_MINIO_PASSWORD_FILE: /run/secrets/object_password
+    secrets: [database_url, issuer_public, object_user, object_password]
+    restart: on-failure:5
+secrets:
+  database_url:
+    file: ./secrets/database_url
+  issuer_public:
+    file: ./secrets/issuer_public.pem
+  object_user:
+    file: ./secrets/object_user
+  object_password:
+    file: ./secrets/object_password
