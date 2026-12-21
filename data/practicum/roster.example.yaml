@@ -1,0 +1,10 @@
+# 专周名单模板。复制为 roster.local.yaml 后填写（roster.local.yaml 已 gitignore，含个人信息不入库）。
+#
+#   sid         学号。若该生已在系统里（同一学号），不会改动其原有信息
+#   name        姓名
+#   klass       exp = 实验班（用智能体学习、交迁移任务）；ctrl = 对照班（只参加前测与后测）
+#   gitee_repo  学生的 Gitee 私有仓库，写 owner/repo 或直接粘贴网页地址；对照班留空
+students:
+  - {sid: "2026000001", name: 张三, klass: exp,  gitee_repo: zhangsan/py-week-2026000001}
+  - {sid: "2026000002", name: 李四, klass: exp,  gitee_repo: https://gitee.com/lisi/py-week-2026000002}
+  - {sid: "2026000101", name: 王五, klass: ctrl, gitee_repo: ""}

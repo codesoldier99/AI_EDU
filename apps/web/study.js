@@ -104,7 +104,7 @@ const STUDY = (() => {
           h('span', { class: 'tag accent' }, why.kind_label || ''),
           h('span', { class: 'tag' }, q.kp_name),
           why.repeat ? h('span', { class: 'tag warn' }, '重复题（题库不足）') : null),
-        h('p', { style: 'margin:8px 0' }, `${i + 1}. ${q.stem}`),
+        h('p', { style: 'margin:8px 0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace' }, `${i + 1}. ${q.stem}`),
         q.options && q.options.length
           ? h('div', { class: 'stack' }, ...q.options.map((o) => h('label', { class: 'flexrow' },
             h('input', { type: 'radio', name: `q${q.id}`, value: o.slice(0, 1) }), o)))

@@ -79,6 +79,8 @@ def main() -> int:
         return run([PY, "scripts/skills.py"])
     if cmd == "exam":
         return run([PY, "scripts/exam.py", *rest])
+    if cmd == "practicum":
+        return run([PY, "scripts/practicum.py", *rest])
 
     if cmd == "test":
         return run([PY, "-m", "unittest", "discover", "-s", "tests", "-t", "tests", "-v"])

@@ -1,0 +1,67 @@
+# Python 程序设计专周 · 掌握认定研究（2026 年第 52 周）
+#
+# 这份文件是公开的（仓库公开）：只放口径与参数，**不放任何题目、答案、测试用例**。
+# 隐藏测试与试卷在 data/practicum/private/（gitignore），名单在 roster.local.yaml（gitignore）。
+#
+# 研究口径（与论文方法部分一致，开考前冻结，之后不改）：
+#   作答层   只计无提示/未降级的作答，BKT 后验 >= response_theta
+#   保持层   复检卷上独立做对，且距首次独立做对 >= retention_gap_days 天
+#   迁移层   迁移任务在截止时刻前的最后一次提交通过全部隐藏测试
+#   解释层   口述抽审 >= 3 分（0–4），审计性质，不改掌握度
+#   常规规则 计入全部作答，BKT 后验 >= conventional_theta（对照用）
+#   真值     后测 T1 该知识点两道平行题全对
+
+practicum:
+  code: PY-WEEK-2026W52
+  name: Python 程序设计专周（掌握认定研究）
+  start: 2026-12-21
+  end: 2026-12-25
+  tz: "+08:00"
+  # 迁移任务截止：以此刻之前的最后一次提交计分（git 提交者时间）。教师须在此刻当场 sync 一次留快照。
+  deadline: "2026-12-24T22:00:00+08:00"
+
+  retention_gap_days: 2
+  response_theta: 0.75
+  conventional_theta: 0.95
+  oral_per_student: 3
+
+  # 10 个知识点，代码与 data/seed/course_py.yaml 一致
+  kps:
+    - PY-01-03   # 条件与循环
+    - PY-01-04   # 函数定义与参数传递
+    - PY-01-05   # 作用域与闭包
+    - PY-02-01   # 列表与切片
+    - PY-02-03   # 字典与集合
+    - PY-02-04   # 推导式
+    - PY-02-05   # 迭代器与生成器
+    - PY-03-04   # 文件读写与编码
+    - PY-03-05   # 异常处理
+    - PY-04-01   # 类的定义与使用
+
+  # 迁移任务分 4 批下发（练习选点只看学生手上最近的 3 个任务）。
+  # 全部 10 个知识点须在周二 16:00 前学完，才能保证到周四下午复检时间隔 >= 2 天。
+  batches:
+    - [T-PY-01-03, T-PY-01-04, T-PY-01-05]   # 周一 10:30
+    - [T-PY-02-01, T-PY-02-03]               # 周一 14:00
+    - [T-PY-02-04, T-PY-02-05, T-PY-03-04]   # 周二 08:30
+    - [T-PY-03-05, T-PY-04-01]               # 周二 13:30
+
+  # 试卷（私有文件名 = 代码小写 + .yaml，放在 data/practicum/private/papers/）
+  papers:
+    pre: PY-WEEK-PRE          # 周一上午，两班，10 题
+    review: PY-WEEK-REVIEW    # 周四 16:30，实验班，10 题（保持层）
+    post_t1: PY-WEEK-POST1    # 周五上午，两班，20 题（真值）
+    post_t2: PY-WEEK-POST2    # 下周一，两班，20 题（延迟后测）
+
+  # 迁移任务：学生仓库里的目录（模板见 data/practicum/student-template/）
+  tasks:
+    - {code: T-PY-01-03, kp: PY-01-03, path: tasks/t01_speed_scan,     hidden_test: t01_speed_scan.py,     title: 路段测速数据扫描}
+    - {code: T-PY-01-04, kp: PY-01-04, path: tasks/t02_log_record,     hidden_test: t02_log_record.py,     title: 日志记录构造函数}
+    - {code: T-PY-01-05, kp: PY-01-05, path: tasks/t03_id_counter,     hidden_test: t03_id_counter.py,     title: 用闭包实现编号器}
+    - {code: T-PY-02-01, kp: PY-02-01, path: tasks/t04_window,         hidden_test: t04_window.py,         title: 滑动窗口与轮换}
+    - {code: T-PY-02-03, kp: PY-02-03, path: tasks/t05_plate_index,    hidden_test: t05_plate_index.py,    title: 卡口车牌索引}
+    - {code: T-PY-02-04, kp: PY-02-04, path: tasks/t06_clean_readings, hidden_test: t06_clean_readings.py, title: 传感器读数清洗}
+    - {code: T-PY-02-05, kp: PY-02-05, path: tasks/t07_batched,        hidden_test: t07_batched.py,        title: 按批读取的生成器}
+    - {code: T-PY-03-04, kp: PY-03-04, path: tasks/t08_csv_summary,    hidden_test: t08_csv_summary.py,    title: 路段流量文件汇总}
+    - {code: T-PY-03-05, kp: PY-03-05, path: tasks/t09_parse_config,   hidden_test: t09_parse_config.py,   title: 配置文件解析与报错}
+    - {code: T-PY-04-01, kp: PY-04-01, path: tasks/t10_parking_lot,    hidden_test: t10_parking_lot.py,    title: 停车场类}
