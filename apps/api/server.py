@@ -15,7 +15,7 @@ from . import auth  # noqa: E402
 from .microapi import App  # noqa: E402
 from .routes import (  # noqa: E402
     admin, career, courseware, diagnosis, enroll, exam, graph, kpmatch, learning, signup,
-    study, universe,
+    study, universe, practicum_mgmt,
 )
 
 
@@ -34,6 +34,7 @@ def create_app() -> App:
     signup.register(app)
     enroll.register(app)
     career.register(app)
+    practicum_mgmt.register(app)
     return app
 
 

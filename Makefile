@@ -34,6 +34,7 @@ help:
 	@echo "  make exam A=\"rank ML-SELECT-2026\"   考试运维（import/publish/tickets/"
 	@echo "                                monitor/sweep/pending/score/rank/export）"
 	@echo "  make practicum A=\"status\"     专周运维（init/tickets/sync/grade/status/oral-sample/oral-score/export）"
+	@echo "                                另：validate-course / init-course / audit / ieee-export / pr-gate-*"
 	@echo "  make test-practicum           仅测专周（名单/判分/抽审/导出）"
 	@echo "  make check                    架构铁律自检"
 	@echo "  make reset                    清空数据库（不动代码与种子）"
