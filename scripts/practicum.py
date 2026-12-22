@@ -12,12 +12,22 @@
     python3 scripts/practicum.py oral-score SID KP SCORE RATER [SPEC] [--q 问题] [--note 备注]
     python3 scripts/practicum.py export   [OUT_DIR] [SPEC]        按论文口径导出数据包
 
+    # —— 通用课程包 / 审计 / PR 关卡（向后兼容，旧命令不变）——
+    python3 scripts/practicum.py validate-course [COURSE]
+    python3 scripts/practicum.py init-course CODE [--name N] [--language py] [--template PY-WEEK-2026W52]
+    python3 scripts/practicum.py audit [COURSE] [--repos CSV] [--out DIR]
+    python3 scripts/practicum.py ieee-export [COURSE] [--out DIR]
+    python3 scripts/practicum.py pr-gate-open SID [--diff FILE] [--pr REF] [--course CODE]
+    python3 scripts/practicum.py pr-gate-answer GATE_ID ANSWER
+
 SPEC 缺省为 py-week-2026w52；名单缺省为 data/practicum/roster.local.yaml（可用 --roster 指定）。
+COURSE 缺省为 PY-WEEK-2026W52（data/courses/<CODE>/course.yaml）。
 """
 from __future__ import annotations
 
 import csv
 import sys
+from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
@@ -25,6 +35,7 @@ from packages.practicum import bootstrap, export, gitee, oral, runner
 from packages.practicum.config import WORK_DIR, load_roster, load_spec
 
 DEFAULT_SPEC = "py-week-2026w52"
+DEFAULT_COURSE = "PY-WEEK-2026W52"
 
 
 def _opt(args: list[str], name: str, default=None, flag: bool = False):
@@ -189,9 +200,120 @@ def cmd_export(args):
     print("分析：python3 scripts/practicum_analyze.py --data " + out)
 
 
-COMMANDS = {"init": cmd_init, "tickets": cmd_tickets, "assign": cmd_assign, "sync": cmd_sync, "grade": cmd_grade,
-            "status": cmd_status, "oral-sample": cmd_oral_sample, "oral-score": cmd_oral_score,
-            "export": cmd_export}
+def cmd_validate_course(args):
+    from packages.coursepack.loader import load_course, validate_course
+
+    code = args[0] if args else DEFAULT_COURSE
+    pkg = load_course(code)
+    warnings = validate_course(pkg)
+    print(f"课程包 {pkg.code}：{pkg.name}（language={pkg.language}）")
+    print(f"  队列 {len(pkg.cohorts)}："
+          + ", ".join(f"{c.id}/{'工作台开' if c.workbench_enabled else '工作台关'}"
+                      for c in pkg.cohorts))
+    print(f"  知识点 {len(pkg.kps)} · 迁移任务 {len(pkg.tasks)} · 批次 {len(pkg.batches)}")
+    print(f"  Git 审计：公开仓={'允许' if pkg.git_audit.allow_public_repo else '禁止'}，"
+          f"小组上限 {pkg.git_audit.max_group_size}")
+    if warnings:
+        for w in warnings:
+            print("  ⚠ " + w)
+    else:
+        print("  校验通过，无警告。")
+
+
+def cmd_init_course(args):
+    from packages.coursepack.loader import init_course_dir
+
+    code = args.pop(0)
+    name = _opt(args, "--name", "")
+    language = _opt(args, "--language", "python")
+    template = _opt(args, "--template", DEFAULT_COURSE)
+    if _opt(args, "--blank", flag=True):
+        template = None
+    path = init_course_dir(code, name=name, language=language, template=template)
+    print(f"已创建 {path}")
+    print("下一步：编辑 course.yaml → validate-course → 配 roster / 私有试卷。")
+
+
+def cmd_audit(args):
+    from packages.core.db import get_db
+    from packages.practicum.audit import exception_digest
+
+    get_db().migrate(verbose=False)
+    repos = _opt(args, "--repos")
+    out = _opt(args, "--out")
+    course = args[0] if args else DEFAULT_COURSE
+    digest = exception_digest.build_digest(course, repos_csv=repos)
+    written = exception_digest.write_digest(digest, out)
+    m = digest["metrics"]
+    print(f"例外摘要 · {course}")
+    print(f"  催促 {m['n_nudges']} · 升级 {m['n_escalations']} · "
+          f"自动处理占比 {m['auto_handled_ratio']:.0%} · Git 仓 {m['n_git_repos']}")
+    print(f"  四象限 红{digest['quadrant_counts']['red']} "
+          f"黄{digest['quadrant_counts']['yellow']} "
+          f"绿{digest['quadrant_counts']['green']} "
+          f"蓝{digest['quadrant_counts']['blue']}")
+    print(f"  JSON {written['json']}")
+    print(f"  MD   {written['md']}")
+
+
+def cmd_ieee_export(args):
+    from packages.core.db import get_db
+    from packages.practicum.audit import ieee_export
+
+    get_db().migrate(verbose=False)
+    out = _opt(args, "--out")
+    course = args[0] if args else DEFAULT_COURSE
+    written = ieee_export.write_research_export(course, out)
+    print(f"IEEE Access 导出 · {written['out_dir']}")
+    for name, v in written["files"].items():
+        print(f"  {name:18s} {v['rows']:6d} 行  {v['path']}")
+
+
+def cmd_pr_gate_open(args):
+    from packages.agents import pr_gate
+    from packages.core.db import get_db
+
+    get_db().migrate(verbose=False)
+    sid = args.pop(0)
+    diff_path = _opt(args, "--diff")
+    pr_ref = _opt(args, "--pr", "")
+    course = _opt(args, "--course", DEFAULT_COURSE)
+    language = _opt(args, "--language", "python")
+    if diff_path:
+        diff = Path(diff_path).read_text(encoding="utf-8")
+    elif args:
+        diff = args.pop(0)
+    else:
+        raise SystemExit("请用 --diff FILE 或直接传入代码片段")
+    g = pr_gate.open_gate(student_sid=sid, pr_ref=pr_ref, diff_excerpt=diff,
+                          course_code=course, language=language)
+    print(f"关卡 #{g.id}  status={g.status}  pattern={g.pattern_hit}  source={g.question_source}")
+    print(g.question)
+
+
+def cmd_pr_gate_answer(args):
+    from packages.agents import pr_gate
+    from packages.core.db import get_db
+
+    get_db().migrate(verbose=False)
+    gid = int(args.pop(0))
+    answer = " ".join(args) if args else ""
+    if not answer:
+        raise SystemExit("请提供作答文本")
+    g = pr_gate.answer_gate(gid, answer)
+    ev = g.evaluation or {}
+    print(f"关卡 #{g.id} → {g.status}  score={ev.get('score')}")
+    print(ev.get("feedback") or "")
+
+
+COMMANDS = {
+    "init": cmd_init, "tickets": cmd_tickets, "assign": cmd_assign, "sync": cmd_sync,
+    "grade": cmd_grade, "status": cmd_status, "oral-sample": cmd_oral_sample,
+    "oral-score": cmd_oral_score, "export": cmd_export,
+    "validate-course": cmd_validate_course, "init-course": cmd_init_course,
+    "audit": cmd_audit, "ieee-export": cmd_ieee_export,
+    "pr-gate-open": cmd_pr_gate_open, "pr-gate-answer": cmd_pr_gate_answer,
+}
 
 
 def main(argv: list[str]) -> None:

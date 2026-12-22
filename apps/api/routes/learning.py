@@ -13,6 +13,8 @@ from packages.graph import repo as graph_repo
 from packages.state import tracker
 from packages.state import verification
 
+from packages.coursepack import access as wb_access
+
 from .. import auth
 from ..microapi import App, HTTPError, Request
 
@@ -33,12 +35,19 @@ def _self_or_teacher(req: Request, student_id: int | None = None) -> int:
     return int(student_id)
 
 
+def _require_workbench(req: Request, student_id: int) -> None:
+    err = wb_access.workbench_gate(req.principal, student_id)
+    if err:
+        raise HTTPError(403, err["error"])
+
+
 def register(app: App) -> None:
     # ---------------- 模块二：苏格拉底式引导 ----------------
     @app.post("/api/ask/start")
     def ask_start(req: Request):
         b = req.json
         sid = _self_or_teacher(req, b.get("student_id"))
+        _require_workbench(req, sid)
         kp_id = b.get("kp_id")
         if not kp_id:
             raise HTTPError(400, "缺少 kp_id")
@@ -49,6 +58,11 @@ def register(app: App) -> None:
         b = req.json
         if not b.get("session_id"):
             raise HTTPError(400, "缺少 session_id")
+        # 从会话取学生再闸
+        v = asking.session_view(int(b["session_id"]))
+        if v.get("session"):
+            auth.assert_can_view_student(req, v["session"]["student_id"])
+            _require_workbench(req, v["session"]["student_id"])
         return asking.reply(int(b["session_id"]), b.get("text", ""),
                             bool(b.get("stuck"))).to_dict()
 
@@ -57,6 +71,7 @@ def register(app: App) -> None:
         v = asking.session_view(int(req.path_params["session_id"]))
         if v["session"]:
             auth.assert_can_view_student(req, v["session"]["student_id"])
+            _require_workbench(req, v["session"]["student_id"])
         return v
 
     # ---------------- 模块三：拉取式任务 ----------------
