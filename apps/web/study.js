@@ -41,7 +41,26 @@ const STUDY = (() => {
 
   async function view(root) {
     root.innerHTML = '';
+    // 对照班硬隔离：先查闸门，礼貌提示后不再加载练习/解题
+    try {
+      const acc = await api(`/api/workbench/access?student_id=${currentStudent()}`);
+      if (acc && acc.workbench_enabled === false) {
+        root.append(h('div', { class: 'notice info', style: 'max-width:42rem;line-height:1.7' },
+          h('h3', { style: 'margin:0 0 8px' }, '对照班学习安排'),
+          h('p', {}, acc.notice || '对照班不开放学习工作台。'),
+          h('p', {},
+            h('a', { href: acc.exam_url || '/exam.html', class: 'primary',
+              style: 'display:inline-block;margin-top:8px;padding:8px 14px;text-decoration:none;border-radius:6px;background:var(--accent,#2b6;color:#fff)' },
+              '前往考试页完成前测 / 后测 →'))));
+        return;
+      }
+    } catch (e) {
+      // 闸门接口失败不挡实验班；后面业务接口仍会再拦一次
+    }
     root.append(modeBar(root));
+    const iceHost = h('div', { id: 'icebreaker-banner' });
+    root.append(iceHost);
+    maybeIcebreaker(iceHost);
     const box = h('div', { id: 'study-box' });
     root.append(box);
     box.append(loading());
@@ -54,6 +73,86 @@ const STUDY = (() => {
       box.innerHTML = '';
       box.append(h('div', { class: 'notice bad' }, `出错：${e.message}`));
     }
+  }
+
+  async function maybeIcebreaker(host) {
+    try {
+      const offer = await api(`/api/icebreaker?student_id=${currentStudent()}`);
+      if (!offer || !offer.eligible) return;
+      host.append(h('div', {
+        class: 'notice',
+        style: 'margin-bottom:12px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap',
+      },
+        h('div', { style: 'flex:1;min-width:220px' },
+          h('b', {}, '破冰微题'),
+          h('span', { class: 'muted' },
+            ` · 前测 ${offer.pre_score_pct != null ? Math.round(offer.pre_score_pct) + ' 分' : '偏低'}`
+            + (offer.weakest_kp_name ? ` · 先攻「${offer.weakest_kp_name}」` : '')),
+          h('div', { style: 'margin-top:4px' }, offer.guidance || offer.reason)),
+        h('button', {
+          class: 'primary',
+          onclick: async () => {
+            const res = await api('/api/icebreaker/start', {
+              body: { student_id: currentStudent() },
+            });
+            if (!res.ok) {
+              host.append(h('div', { class: 'notice bad' }, res.error || '暂无可用微题'));
+              return;
+            }
+            st.mode = 'practice';
+            st.paper = res;
+            const box = $('#study-box') || host.parentElement;
+            if (box) {
+              const paperBox = $('#paper-box') || box;
+              // 复用组卷渲染：把破冰卷塞进 paper-box
+              view(host.parentElement);
+              setTimeout(() => {
+                const pb = $('#paper-box');
+                if (pb) renderIcePaper(pb, res);
+              }, 50);
+            }
+          },
+        }, '做一道破冰题')));
+    } catch (_) { /* 破冰失败不挡主流程 */ }
+  }
+
+  function renderIcePaper(host, paper) {
+    host.innerHTML = '';
+    const items = (paper.questions || []).map((q, i) => h('div', { class: 'card', style: 'margin-bottom:10px' },
+      h('div', { class: 'flexrow' },
+        h('span', { class: 'tag accent' }, '破冰微题'),
+        h('span', { class: 'tag' }, q.kp_name || '')),
+      h('p', { style: 'margin:8px 0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace' },
+        `${i + 1}. ${q.stem}`),
+      q.options && q.options.length
+        ? h('div', { class: 'stack' }, ...q.options.map((o) => h('label', { class: 'flexrow' },
+          h('input', { type: 'radio', name: `q${q.id}`, value: o.slice(0, 1) }), o)))
+        : h('textarea', { id: `ans-${q.id}`, placeholder: '写下你的答案…' })));
+    host.append(card('破冰微题（1 题）', h('div', {},
+      paper.note ? h('p', { class: 'hint' }, paper.note) : null,
+      ...items,
+      h('button', {
+        class: 'primary',
+        onclick: async () => {
+          const answers = {};
+          for (const q of paper.questions) {
+            const radio = document.querySelector(`input[name="q${q.id}"]:checked`);
+            const ta = document.getElementById(`ans-${q.id}`);
+            answers[q.id] = radio ? radio.value : (ta ? ta.value : '');
+          }
+          host.innerHTML = ''; host.append(loading());
+          const res = await api('/api/quiz/submit', {
+            body: { paper_id: paper.paper_id, answers },
+          });
+          host.innerHTML = '';
+          host.append(card('破冰结果', h('div', {},
+            ...(res.items || []).map((it) => h('div', { class: 'rowline' },
+              h('span', { class: it.is_correct ? 'tag ok' : 'tag bad' },
+                it.is_correct ? '通过——可以继续出题测练了' : '再想一想，看看解析'),
+              it.rationale ? h('div', { class: 'muted' }, it.rationale) : null)))));
+        },
+      }, '提交'),
+      h('p', { class: 'hint' }, '做对一次只是进门，不代表掌握；系统仍会按缺口继续叫你练。'))));
   }
 
   // ---------------------------------------------------------------- 出题测练
@@ -104,7 +203,7 @@ const STUDY = (() => {
           h('span', { class: 'tag accent' }, why.kind_label || ''),
           h('span', { class: 'tag' }, q.kp_name),
           why.repeat ? h('span', { class: 'tag warn' }, '重复题（题库不足）') : null),
-        h('p', { style: 'margin:8px 0' }, `${i + 1}. ${q.stem}`),
+        h('p', { style: 'margin:8px 0;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace' }, `${i + 1}. ${q.stem}`),
         q.options && q.options.length
           ? h('div', { class: 'stack' }, ...q.options.map((o) => h('label', { class: 'flexrow' },
             h('input', { type: 'radio', name: `q${q.id}`, value: o.slice(0, 1) }), o)))

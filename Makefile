@@ -1,7 +1,7 @@
 PY ?= python3
 PORT ?= 8900
 
-.PHONY: help dev migrate seed demo mock-llm test test-state test-study test-kpmatch test-program lint replay gap practice skills exam exam-setup kpmatch signals program demand deck figures clean reset check
+.PHONY: practicum test-practicum help dev migrate seed demo mock-llm test test-state test-study test-kpmatch test-program lint replay gap practice skills exam exam-setup kpmatch signals program demand deck figures clean reset check
 
 help:
 	@echo "院长实验班 AI 教学系统"
@@ -33,6 +33,9 @@ help:
 	@echo "  make exam-setup               导入并发布选拔考卷 + 签发准考证"
 	@echo "  make exam A=\"rank ML-SELECT-2026\"   考试运维（import/publish/tickets/"
 	@echo "                                monitor/sweep/pending/score/rank/export）"
+	@echo "  make practicum A=\"status\"     专周运维（init/tickets/sync/grade/status/oral-sample/oral-score/export）"
+	@echo "                                另：validate-course / init-course / audit / ieee-export / pr-gate-*"
+	@echo "  make test-practicum           仅测专周（名单/判分/抽审/导出）"
 	@echo "  make check                    架构铁律自检"
 	@echo "  make reset                    清空数据库（不动代码与种子）"
 	@echo ""
@@ -112,6 +115,12 @@ figures:
 
 exam:
 	$(PY) scripts/exam.py $(A)
+
+practicum:
+	$(PY) scripts/practicum.py $(A)
+
+test-practicum:
+	cd tests && $(PY) -m unittest test_practicum -v
 
 exam-setup:
 	$(PY) scripts/exam.py import data/seed/exam_ml_selection.yaml

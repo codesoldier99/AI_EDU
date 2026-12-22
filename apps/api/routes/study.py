@@ -17,6 +17,8 @@ from packages.engagement import service as engagement
 from packages.quiz import bank, selector
 from packages.skills import stats as skill_stats
 
+from packages.coursepack import access as wb_access
+
 from .. import auth
 from ..microapi import App, HTTPError, Request
 
@@ -33,6 +35,13 @@ def _self_or_teacher(req: Request, student_id=None) -> int:
         raise HTTPError(400, "缺少 student_id")
     auth.assert_can_view_student(req, int(student_id))
     return int(student_id)
+
+
+def _require_workbench(req: Request, student_id: int) -> None:
+    """对照班硬隔离：学习工作台接口拒绝；考试接口不受影响。"""
+    err = wb_access.workbench_gate(req.principal, student_id)
+    if err:
+        raise HTTPError(403, err["error"])
 
 
 def register(app: App) -> None:
@@ -68,6 +77,7 @@ def register(app: App) -> None:
     def practice_plan(req: Request):
         """只看"该练什么"与理由，不出卷。理由要能被教师质疑，所以单独开一个口。"""
         sid = _self_or_teacher(req)
+        _require_workbench(req, sid)
         plan = selector.practice_plan(sid, req.qi("task_id"), req.qi("limit"))
         out = plan.to_dict()
         out["missing_bank"] = selector.coverage_gaps(sid, plan.targets)
@@ -77,6 +87,7 @@ def register(app: App) -> None:
     def quiz_assemble(req: Request):
         b = req.json
         sid = _self_or_teacher(req, b.get("student_id"))
+        _require_workbench(req, sid)
         return quiz.assemble(
             sid, task_id=b.get("task_id"), per_kp=int(b.get("per_kp", 1)),
             limit=b.get("limit"),
@@ -89,6 +100,7 @@ def register(app: App) -> None:
         if not b.get("paper_id"):
             raise HTTPError(400, "缺少 paper_id")
         sid = _self_or_teacher(req, b.get("student_id"))
+        _require_workbench(req, sid)
         res = quiz.submit(int(b["paper_id"]), b.get("answers") or {}, sid)
         engagement.scan_achievements(sid)
         return res.to_dict()
@@ -96,6 +108,7 @@ def register(app: App) -> None:
     @app.get("/api/quiz/history/{student_id}")
     def quiz_history(req: Request):
         sid = _self_or_teacher(req, int(req.path_params["student_id"]))
+        _require_workbench(req, sid)
         return quiz.history(sid, req.qi("limit", 20))
 
     @app.get("/api/quiz/pending", role="teacher")
@@ -118,6 +131,7 @@ def register(app: App) -> None:
     def solve_start(req: Request):
         b = req.json
         sid = _self_or_teacher(req, b.get("student_id"))
+        _require_workbench(req, sid)
         if not (b.get("problem") or "").strip():
             raise HTTPError(400, "缺少 problem")
         return solve.start(sid, b["problem"], b.get("kp_id")).to_dict()
@@ -129,6 +143,7 @@ def register(app: App) -> None:
             raise HTTPError(400, "缺少 session_id")
         v = solve.view(int(b["session_id"]))
         auth.assert_can_view_student(req, v.student_id)
+        _require_workbench(req, v.student_id)
         return solve.answer(int(b["session_id"]), b.get("text", ""),
                             bool(b.get("stuck"))).to_dict()
 
@@ -136,11 +151,13 @@ def register(app: App) -> None:
     def solve_view(req: Request):
         v = solve.view(int(req.path_params["session_id"]))
         auth.assert_can_view_student(req, v.student_id)
+        _require_workbench(req, v.student_id)
         return v.to_dict()
 
     @app.get("/api/solve/sessions/{student_id}")
     def solve_sessions(req: Request):
         sid = _self_or_teacher(req, int(req.path_params["student_id"]))
+        _require_workbench(req, sid)
         return {"items": solve.sessions(sid, req.qi("limit", 10))}
 
     # ---------------- 限域调研 ----------------
@@ -148,6 +165,7 @@ def register(app: App) -> None:
     def research_run(req: Request):
         b = req.json
         sid = _self_or_teacher(req, b.get("student_id"))
+        _require_workbench(req, sid)
         if not (b.get("topic") or "").strip():
             raise HTTPError(400, "缺少 topic")
         return research.investigate(sid, b["topic"], b.get("project", "")).to_dict()
@@ -155,6 +173,7 @@ def register(app: App) -> None:
     @app.get("/api/notes/{student_id}")
     def notes(req: Request):
         sid = _self_or_teacher(req, int(req.path_params["student_id"]))
+        _require_workbench(req, sid)
         return {"items": research.notes(sid, req.qi("limit", 20))}
 
     @app.get("/api/note/{note_id}")
@@ -163,12 +182,14 @@ def register(app: App) -> None:
         if not n:
             raise HTTPError(404, "笔记不存在")
         auth.assert_can_view_student(req, n["student_id"])
+        _require_workbench(req, n["student_id"])
         return n
 
     # ---------------- 图示 ----------------
     @app.get("/api/figure")
     def figure(req: Request):
         sid = _self_or_teacher(req)
+        _require_workbench(req, sid)
         kind = req.q("kind", "mastery_bars")
         try:
             return viz.render(kind, sid, req.qi("kp_id"), req.qi("limit", 12)).to_dict()

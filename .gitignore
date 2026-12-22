@@ -41,3 +41,8 @@ data/adapters/*.yaml
 # K8s 集群交付物：kubeconfig + Harbor 凭证，绝不能入库
 zjs-config/
 zjs-*.zip
+
+# 专周（packages/practicum）：仓库是公开的，隐藏测试、试卷、练习答案、名单一律不入库
+data/practicum/private/
+data/practicum/roster*.yaml
+!data/practicum/roster.example.yaml

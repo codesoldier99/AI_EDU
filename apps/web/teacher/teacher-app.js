@@ -62,6 +62,9 @@ const NAV = [
     { id: 'kpmatch', label: '映射审核', icon: '🔗', ready: true },
   ] },
   { group: '学情与评价', items: [
+    { id: 'audit', label: '例外审计', icon: '⚑', ready: true },
+    { id: 'ieee', label: 'IEEE 导出', icon: '⇪', ready: true },
+    { id: 'prgate', label: 'PR 关卡', icon: '⌘', ready: true },
     { id: 'grading', label: '评卷', icon: '✅', ready: false },
     { id: 'analysis', label: '成绩分析', icon: '📊', ready: false },
     { id: 'achievement', label: '达成度评价', icon: '🎯', ready: false },
@@ -476,6 +479,105 @@ function viewSoon(body, label) {
     '这一块正在按同一套「确定性计算 + 大模型只表达」的方式建设，敬请期待。'));
 }
 
+async function viewAudit(body) {
+  const course = 'PY-WEEK-2026W52';
+  body.append(h('p', { class: 'hint' },
+    'Work-by-Exception：系统自动催促例行事项，只把顽固红旗升级给你。四象限不用于排名。'));
+  const [quad, base, cont, wl] = await Promise.all([
+    api(`/api/teacher/audit/quadrants?course=${encodeURIComponent(course)}`),
+    api(`/api/teacher/audit/baseline?course=${encodeURIComponent(course)}`),
+    api(`/api/teacher/audit/contamination?course=${encodeURIComponent(course)}`),
+    api(`/api/teacher/audit/workload?course=${encodeURIComponent(course)}`),
+  ]);
+  const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+  (quad.items || []).forEach((r) => { if (counts[r.quadrant] != null) counts[r.quadrant]++; });
+  body.append(h('div', { class: 'grid g4', style: 'margin-bottom:14px' },
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, counts.red, h('small', {}, '红灯高危'))),
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, counts.yellow, h('small', {}, '黄灯未启动'))),
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, counts.green, h('small', {}, '绿灯逆袭'))),
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, counts.blue, h('small', {}, '蓝灯稳进'))));
+  body.append(h('div', { class: 'card', style: 'margin-bottom:14px' },
+    h('b', {}, '自动处理占比（近 30 天）'),
+    h('div', {}, `${Math.round((wl.auto_handled_ratio || 0) * 100)}%　催促 ${wl.total_nudges || 0} / 升级 ${wl.total_escalations || 0}`),
+    h('p', { class: 'hint' }, wl.note || '')));
+  if ((cont.items || []).length) {
+    body.append(h('div', { class: 'notice bad' },
+      `对照班污染 ${cont.items.length} 人：`,
+      cont.items.map((c) => `${c.sid}`).join('、')));
+  }
+  const rows = (quad.items || []).slice(0, 80).map((r) => [
+    r.sid, r.name, r.klass,
+    r.pre_score_pct == null ? '—' : Math.round(r.pre_score_pct),
+    r.n_submitted_papers,
+    h('span', { class: `tag ${r.quadrant === 'red' ? 'bad' : (r.quadrant === 'yellow' ? 'warn' : 'ok')}` },
+      r.quadrant_label),
+  ]);
+  body.append(h('div', { class: 'card' },
+    h('b', {}, '学生分层'),
+    rows.length
+      ? h('table', { class: 'tw-table' },
+        h('thead', {}, h('tr', {}, ...['学号', '姓名', '班级', '前测%', '已交练习', '象限'].map((t) => h('th', {}, t)))),
+        h('tbody', {}, ...rows.map((cells) => h('tr', {}, ...cells.map((c) => h('td', {}, c))))))
+      : h('p', { class: 'muted' }, '暂无学生数据。'),
+    h('p', { class: 'hint' }, quad.note || '')));
+  body.append(h('div', { class: 'flexrow', style: 'margin-top:12px' },
+    h('button', {
+      class: 'primary',
+      onclick: async () => {
+        const d = await api('/api/teacher/audit/digest', { body: { course } });
+        alert(`已生成摘要：催促 ${d.digest.n_nudges} 条，升级 ${d.digest.n_escalations} 条\n`
+          + (d.files && d.files.md ? d.files.md : ''));
+        render();
+      },
+    }, '生成今日例外摘要'),
+    h('span', { class: 'pill' }, `课程 ${course}`),
+    base.classes ? h('span', { class: 'muted' },
+      `班级基线 ${base.classes.length} 个`) : null));
+}
+
+async function viewIeee(body) {
+  const course = 'PY-WEEK-2026W52';
+  body.append(h('p', { class: 'hint' },
+    '匿名化导出：ANCOVA（前测协变量 / 后测结果 / 组别）、BKT 轨迹、交互计数、教师工作量。不含姓名。'));
+  const data = await api(`/api/teacher/ieee-export?course=${encodeURIComponent(course)}`);
+  body.append(h('div', { class: 'grid g3' },
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, (data.ancova || []).length, h('small', {}, 'ANCOVA 行'))),
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, (data.bkt_trajectories || []).length, h('small', {}, 'BKT 轨迹点'))),
+    h('div', { class: 'card' }, h('div', { class: 'kpi' }, (data.interactions || []).length, h('small', {}, '交互行'))));
+  body.append(h('div', { class: 'card' },
+    h('b', {}, 'ANCOVA 预览（前 12 行）'),
+    h('pre', { class: 'mono', style: 'white-space:pre-wrap;font-size:12px' },
+      JSON.stringify((data.ancova || []).slice(0, 12), null, 2)),
+    h('a', { href: `/api/teacher/ieee-export/ancova.csv?course=${encodeURIComponent(course)}&token=${encodeURIComponent(S.token)}`,
+      class: 'primary', style: 'display:inline-block;margin-top:10px;padding:8px 12px;text-decoration:none;color:#fff;border-radius:6px;background:#2a6' },
+      '下载 ancova.csv')));
+  body.append(h('p', { class: 'hint' }, (data.meta && data.meta.note) || ''));
+}
+
+async function viewPrgate(body) {
+  body.append(h('p', { class: 'hint' },
+    'PR 苏格拉底关卡：针对提交代码出一道理解题，防止「交了但不会」。判定走确定性规则。'));
+  const list = await api('/api/teacher/pr-gate?limit=40');
+  const items = list.items || [];
+  if (!items.length) {
+    body.append(h('p', { class: 'muted' },
+      '尚无关卡。可用 CLI：python3 scripts/practicum.py pr-gate-open SID --diff FILE'));
+    return;
+  }
+  body.append(h('table', { class: 'tw-table' },
+    h('thead', {}, h('tr', {}, ...['ID', '学号', 'PR', '模式', '来源', '状态', '时间'].map((t) => h('th', {}, t)))),
+    h('tbody', {}, ...items.map((g) => h('tr', {},
+      h('td', {}, g.id),
+      h('td', {}, g.student_sid),
+      h('td', {}, (g.pr_ref || '').slice(0, 24)),
+      h('td', {}, g.pattern_hit),
+      h('td', {}, g.question_source),
+      h('td', {}, h('span', {
+        class: `tag ${g.status === 'passed' ? 'ok' : (g.status === 'needs_revision' ? 'warn' : '')}`,
+      }, g.status)),
+      h('td', {}, g.created_at))))));
+}
+
 // ---------------------------------------------------------------- 壳
 async function render() {
   document.body.innerHTML = '';
@@ -492,6 +594,9 @@ async function render() {
     else if (S.view === 'teaching_plan') await viewTeachingPlan(body);
     else if (S.view === 'deck') await viewDeck(body);
     else if (S.view === 'kpmatch') await viewKpmatch(body);
+    else if (S.view === 'audit') await viewAudit(body);
+    else if (S.view === 'ieee') await viewIeee(body);
+    else if (S.view === 'prgate') await viewPrgate(body);
     else viewSoon(body, NAV.flatMap((g) => g.items).find((i) => i.id === S.view)?.label || '');
   } catch (e) {
     body.append(h('div', { class: 'notice bad' }, `⚠ ${e.message}`));

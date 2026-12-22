@@ -164,6 +164,8 @@
   /agents/visualize.py     图示：SVG 由确定性代码生成，模型只写解读
   /agents/kpmatch.py       知识点自动匹配：确定性检索 + 依赖边扩展，候选进待审队列
   /tools/lexmatch.py       中英混排 TF-IDF 匹配（判定部分，零依赖、可复算）
+  /practicum               专周：Gitee 收代码、隐藏测试判迁移任务、口述抽样、按论文口径导出
+                           （**不引用大模型**；隐藏测试与试卷在 data/practicum/private/，不入库——仓库是公开的）
   /adapters/dac3d.py       DAC-3D 产业项目适配器：读真实 git 仓库 + 交出任务语料
 /skills               教学技能包（教师可写，进 git，不从网上装）
 /migrations
@@ -310,6 +312,8 @@ make test-exam                   # 仅测在线考试（凭据/计时/判分/切
 make test-kpmatch                # 仅测知识点自动匹配（候选边界/证据/依赖边扩展）
 make test-program                # 仅测培养方案（归属移交/需求队列/学分认定）
 make exam-setup                  # 导入并发布选拔考卷
+make practicum A="status"        # 专周运维（init/assign/tickets/sync/grade/status/oral-sample/oral-score/export）
+make test-practicum              # 仅测专周（名单/判分/抽审/导出）
 make exam A="tickets ML-SELECT-2026"   # 考试运维（见 scripts/exam.py）
 ```
 
@@ -396,6 +400,8 @@ make exam A="tickets ML-SELECT-2026"   # 考试运维（见 scripts/exam.py）
 - ❌ 让客户端时间参与考试计时判定
 - ❌ 把考试中"判不了"的题当成 0 分计入排名（空白才是 0 分）
 - ❌ 两年观测期内从实验班淘汰学生（差异流失会摧毁整个准实验设计）
+- ❌ 把隐藏测试、试卷、练习题答案或学生名单提交进本仓库（仓库是公开的；放 data/practicum/private/）
+- ❌ 专周迁移任务「没交」记成「答错」写进事件流（没交不是答错；判不了更不是）
 
 ---
 
