@@ -1,0 +1,7 @@
+# 独立工具环境，用于本地 S3 模拟和 Compose 结构检查。
+moto[s3]==5.2.7
+flask>=3,<4
+flask-cors>=5,<8
+werkzeug>=3,<4
+jsonschema>=4,<5
+PyYAML>=6,<7

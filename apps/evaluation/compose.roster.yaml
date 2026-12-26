@@ -1,0 +1,18 @@
+# 与 compose.campus.yaml 合并使用。只挂载独立只读快照，不向工作台暴露主平台写入权限。
+services:
+  evaluation:
+    environment:
+      EV_PLATFORM_SQLITE: /run/platform/snapshot.db
+      EV_STUDENT_MAP_FILE: /run/secrets/student_map
+    volumes:
+      - type: bind
+        source: ${EV_PLATFORM_SNAPSHOT:?set EV_PLATFORM_SNAPSHOT}
+        target: /run/platform/snapshot.db
+        read_only: true
+        bind:
+          create_host_path: false
+    secrets:
+      - student_map
+secrets:
+  student_map:
+    file: ./secrets/student-map.json
